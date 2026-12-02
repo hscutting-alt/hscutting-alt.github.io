@@ -24,11 +24,12 @@ main{max-width:620px;margin:0 auto 30px}
 .choice{border:1px solid #d5dde7;background:#fff;color:#344054;border-radius:10px;padding:11px 15px;font-size:15px;font-weight:750;min-width:58px}
 .choice.active{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 2px 6px #1769aa35}
 .segment .choice{width:100%;padding:13px 8px}
-.field{display:flex;align-items:center;border:1.5px solid #cbd5e1;border-radius:12px;overflow:hidden;background:#fff}
-.prefix{background:var(--pale);color:var(--blue);font-size:23px;font-weight:850;padding:12px 15px;border-right:1px solid #d8e4f0}
-input{width:100%;min-width:0;border:0;outline:0;padding:13px 14px;font-size:23px;font-weight:700;color:var(--ink)}
+.field{display:flex;align-items:center;max-width:235px;border:1.5px solid #cbd5e1;border-radius:12px;overflow:hidden;background:#fff;cursor:text}
+.prefix{background:var(--pale);color:var(--blue);font-size:23px;font-weight:850;padding:12px 15px;border-right:1px solid #d8e4f0;flex:none}
+.suffix{padding:0 14px 0 2px;font-size:19px;font-weight:750;color:var(--muted);flex:none}
+input{width:100%;min-width:0;border:0;outline:0;padding:13px 2px 13px 10px;font-size:23px;font-weight:700;color:var(--ink);text-align:right}
 input::placeholder{color:#b0bac5;font-weight:500}
-.hint{font-size:12px;color:var(--muted);line-height:1.55;margin:8px 1px 0}
+.hint{font-size:14px;color:var(--muted);line-height:1.55;margin:9px 1px 0}
 .hint.err{color:var(--red);font-weight:700}
 .result-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .result-tag{font-size:12px;color:var(--green);background:#e8f6ef;padding:6px 9px;border-radius:20px;font-weight:800}
@@ -48,13 +49,13 @@ footer{max-width:620px;margin:0 auto;padding:4px 4px 24px;color:var(--muted);fon
 </head>
 <body>
 <header>
- <div class="brand"><div class="logo">⚙</div><div><h1>류테크 공차 계산기<span class="ver">V3.4</span></h1><p class="sub">ISO 286 기준 · 구멍 및 축 공차 계산</p></div></div>
+ <div class="brand"><div class="logo">⚙</div><div><h1>류테크 공차 계산기<span class="ver">V3.5</span></h1><p class="sub">ISO 286 기준 · 구멍 및 축 공차 계산</p></div></div>
 </header>
 <main>
  <section class="card">
   <h2 class="section-title">1. 기본 치수 입력</h2>
-  <div class="field"><span class="prefix">Ø</span><input id="diameter" type="number" inputmode="decimal" step="any" min="0.001" max="500" value="" placeholder="예: 20" aria-label="기본 치수(mm)"></div>
-  <p class="hint" id="diameterHint">단위: mm · 입력 범위: 0 초과 500mm 이하</p>
+  <div class="field" onclick="document.getElementById('diameter').focus()"><span class="prefix">Ø</span><input id="diameter" type="number" inputmode="decimal" step="any" min="0.001" max="500" value="" placeholder="예: 20" aria-label="기본 치수(mm)"><span class="suffix">mm</span></div>
+  <p class="hint" id="diameterHint">입력 범위: 0 초과 500mm 이하</p>
  </section>
  <section class="card">
   <h2 class="section-title">2. 가공 부위 선택</h2>
@@ -149,7 +150,7 @@ document.getElementById('diameter').addEventListener('input',()=>{
   hint.textContent='0 초과 500mm 이하 숫자를 입력하세요.';
   hint.classList.add('err');
  }else{
-  hint.textContent='단위: mm · 입력 범위: 0 초과 500mm 이하';
+  hint.textContent='입력 범위: 0 초과 500mm 이하';
   hint.classList.remove('err');
  }
  part=null;
@@ -190,7 +191,7 @@ function tryAutoCalculate(){
  document.getElementById('lower').textContent=fmtDev(lower);
  document.getElementById('max').textContent=fmtMm(max)+' mm';
  document.getElementById('min').textContent=fmtMm(min)+' mm';
- document.getElementById('width').textContent=tol+' µm ('+(tol/1000).toFixed(3)+' mm)';
+ document.getElementById('width').textContent=(tol/1000).toFixed(3)+' mm ('+tol+' µm)';
  document.getElementById('resultCard').classList.remove('hidden');
 }
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
