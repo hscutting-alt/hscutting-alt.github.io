@@ -27,6 +27,7 @@ main{max-width:620px;margin:0 auto 30px}
 .field{display:flex;align-items:center;border:1.5px solid #cbd5e1;border-radius:12px;overflow:hidden;background:#fff}
 .prefix{background:var(--pale);color:var(--blue);font-size:23px;font-weight:850;padding:12px 15px;border-right:1px solid #d8e4f0}
 input{width:100%;min-width:0;border:0;outline:0;padding:13px 14px;font-size:23px;font-weight:700;color:var(--ink)}
+input::placeholder{color:#b0bac5;font-weight:500}
 .hint{font-size:12px;color:var(--muted);line-height:1.55;margin:8px 1px 0}
 .hint.err{color:var(--red);font-weight:700}
 .result-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -47,41 +48,37 @@ footer{max-width:620px;margin:0 auto;padding:4px 4px 24px;color:var(--muted);fon
 </head>
 <body>
 <header>
- <div class="brand"><div class="logo">⚙</div><div><h1>류테크 공차 계산기<span class="ver">V3.3</span></h1><p class="sub">ISO 286 기준 · 구멍 및 축 공차 계산</p></div></div>
+ <div class="brand"><div class="logo">⚙</div><div><h1>류테크 공차 계산기<span class="ver">V3.4</span></h1><p class="sub">ISO 286 기준 · 구멍 및 축 공차 계산</p></div></div>
 </header>
 <main>
  <section class="card">
   <h2 class="section-title">1. 기본 치수 입력</h2>
-  <div class="field"><span class="prefix">Ø</span><input id="diameter" type="number" inputmode="decimal" step="any" min="0.001" max="500" value="20" aria-label="기본 치수(mm)"></div>
+  <div class="field"><span class="prefix">Ø</span><input id="diameter" type="number" inputmode="decimal" step="any" min="0.001" max="500" value="" placeholder="예: 20" aria-label="기본 치수(mm)"></div>
   <p class="hint" id="diameterHint">단위: mm · 입력 범위: 0 초과 500mm 이하</p>
  </section>
  <section class="card">
   <h2 class="section-title">2. 가공 부위 선택</h2>
   <div class="segment" id="partChoices">
-   <button class="choice active" data-part="hole">구멍 · 내경</button>
-   <button class="choice" data-part="shaft">축 · 외경</button>
+   <button type="button" class="choice" data-part="hole">구멍 · 내경</button>
+   <button type="button" class="choice" data-part="shaft">축 · 외경</button>
   </div>
  </section>
  <section class="card">
   <h2 class="section-title">3. 공차 위치 선택</h2>
-  <div class="choice-row" id="positionChoices">
-   <button class="choice" data-position="F">F</button>
-   <button class="choice" data-position="G">G</button>
-   <button class="choice active" data-position="H">H</button>
-  </div>
-  <p class="hint" id="positionHint">구멍(내경)용 대문자 공차 위치입니다.</p>
+  <div class="choice-row" id="positionChoices"></div>
+  <p class="hint" id="positionHint">먼저 2번에서 구멍 또는 축을 선택하세요.</p>
  </section>
  <section class="card">
   <h2 class="section-title">4. 공차 등급 선택</h2>
   <div class="choice-row" id="gradeChoices">
-   <button class="choice" data-grade="5">IT5</button>
-   <button class="choice" data-grade="6">IT6</button>
-   <button class="choice active" data-grade="7">IT7</button>
-   <button class="choice" data-grade="8">IT8</button>
+   <button type="button" class="choice" data-grade="5">IT5</button>
+   <button type="button" class="choice" data-grade="6">IT6</button>
+   <button type="button" class="choice" data-grade="7">IT7</button>
+   <button type="button" class="choice" data-grade="8">IT8</button>
   </div>
  </section>
- <section class="card" id="resultCard" aria-live="polite">
-  <div class="result-head"><h2 class="section-title" style="margin:0">계산 결과</h2><span class="result-tag">ISO 286 표 데이터</span></div>
+ <section class="card hidden" id="resultCard" aria-live="polite">
+  <div class="result-head"><h2 class="section-title" style="margin:0">계산 결과</h2><span class="result-tag" id="resultTag">ISO 286 표 데이터</span></div>
   <div class="symbol" id="symbol"></div>
   <div class="range" id="range"></div>
   <div class="unit">최소 허용 치수 ~ 최대 허용 치수 (mm)</div>
@@ -115,62 +112,66 @@ const shaftUpper={
  f:[-6,-10,-13,-16,-20,-25,-30,-36,-43,-50,-56,-62,-68],
  g:[-2,-4,-5,-6,-7,-9,-10,-12,-14,-15,-17,-18,-20]
 };
-let part='hole', position='H', grade=7;
+let part=null, position=null, grade=null;
 function bandIndex(d){return sizeUpper.findIndex(v=>d<=v);}
+function hideResult(){document.getElementById('resultCard').classList.add('hidden');}
 function selectButtons(container, attr, value){
  document.querySelectorAll('#'+container+' .choice').forEach(b=>b.classList.toggle('active',b.dataset[attr]===String(value)));
 }
 function setPart(next){
  part=next;
- position=next==='hole'?'H':'h';
+ position=null;
  const choices=document.getElementById('positionChoices');
- choices.innerHTML=(next==='hole'?['F','G','H']:['f','g','h']).map(v=>`<button class="choice ${v.toUpperCase()==='H'?'active':''}" data-position="${v}">${v}</button>`).join('');
+ choices.innerHTML=(next==='hole'?['F','G','H']:['f','g','h']).map(v=>`<button type="button" class="choice" data-position="${v}">${v}</button>`).join('');
  document.getElementById('positionHint').textContent=next==='hole'?'구멍(내경)용 대문자 공차 위치입니다.':'축(외경)용 소문자 공차 위치입니다.';
  bindPositionButtons();
  document.querySelectorAll('#partChoices .choice').forEach(b=>b.classList.toggle('active',b.dataset.part===next));
- calculate();
+ hideResult();
 }
 function bindPositionButtons(){
  document.querySelectorAll('#positionChoices .choice').forEach(b=>b.addEventListener('click',()=>{
   position=b.dataset.position;
   document.querySelectorAll('#positionChoices .choice').forEach(x=>x.classList.toggle('active',x===b));
-  calculate();
+  tryAutoCalculate();
  }));
 }
 document.querySelectorAll('#partChoices .choice').forEach(b=>b.addEventListener('click',()=>setPart(b.dataset.part)));
 document.querySelectorAll('#gradeChoices .choice').forEach(b=>b.addEventListener('click',()=>{
- grade=Number(b.dataset.grade);selectButtons('gradeChoices','grade',grade);calculate();
+ grade=Number(b.dataset.grade);
+ selectButtons('gradeChoices','grade',grade);
+ tryAutoCalculate();
 }));
-bindPositionButtons();
-function fmtMm(v){return v.toFixed(3);}
-function fmtDev(v){return (v>0?'+':'')+(v/1000).toFixed(3)+' mm';}
-function fmtDrawingDev(v){if(v===0)return '0';return (v>0?'+':'')+(v/1000).toFixed(3);}
-function clearResult(){
- document.getElementById('symbol').innerHTML=`<span>Ø - ${position}${grade}</span>`;
- document.getElementById('range').textContent='- ~ - mm';
- ['nominal','upper','lower','max','min','width'].forEach(id=>{
-  document.getElementById(id).textContent='-';
- });
-}
-function calculate(){
+document.getElementById('diameter').addEventListener('input',()=>{
  const raw=document.getElementById('diameter').value.trim();
  const d=Number(raw);
  const hint=document.getElementById('diameterHint');
- if(!raw||!Number.isFinite(d)||d<=0||d>500){
+ if(raw && (!Number.isFinite(d)||d<=0||d>500)){
   hint.textContent='0 초과 500mm 이하 숫자를 입력하세요.';
   hint.classList.add('err');
-  clearResult();
+ }else{
+  hint.textContent='단위: mm · 입력 범위: 0 초과 500mm 이하';
+  hint.classList.remove('err');
+ }
+ part=null;
+ position=null;
+ grade=null;
+ document.querySelectorAll('#partChoices .choice, #gradeChoices .choice').forEach(b=>b.classList.remove('active'));
+ document.getElementById('positionChoices').innerHTML='';
+ document.getElementById('positionHint').textContent='먼저 2번에서 구멍 또는 축을 선택하세요.';
+ hideResult();
+});
+function fmtMm(v){return v.toFixed(3);}
+function fmtDev(v){return (v>0?'+':'')+(v/1000).toFixed(3)+' mm';}
+function fmtDrawingDev(v){if(v===0)return '0';return (v>0?'+':'')+(v/1000).toFixed(3);}
+function tryAutoCalculate(){
+ const raw=document.getElementById('diameter').value.trim();
+ const d=Number(raw);
+ if(!raw||!Number.isFinite(d)||d<=0||d>500||!part||!position||!grade){
+  hideResult();
   return;
  }
  const idx=bandIndex(d);
- if(idx<0){
-  hint.textContent='지원하는 치수 범위(0 초과 500mm 이하)를 확인하세요.';
-  hint.classList.add('err');
-  clearResult();
-  return;
- }
- hint.textContent='단위: mm · 입력 범위: 0 초과 500mm 이하';
- hint.classList.remove('err');
+ if(idx<0){hideResult();return;}
  const tol=itTable[grade][idx];
  let upper,lower;
  if(part==='hole'){
@@ -181,6 +182,7 @@ function calculate(){
   else {upper=shaftUpper[position][idx];lower=upper-tol;}
  }
  const max=d+upper/1000, min=d+lower/1000;
+ document.getElementById('resultTag').textContent=part==='hole'?'구멍 · 내경 (ISO 286)':'축 · 외경 (ISO 286)';
  document.getElementById('symbol').innerHTML=`<span>Ø${d} ${position}${grade}</span><span class="tol-stack"><span>${fmtDrawingDev(upper)}</span><span>${fmtDrawingDev(lower)}</span></span>`;
  document.getElementById('range').textContent=`${fmtMm(min)} ~ ${fmtMm(max)} mm`;
  document.getElementById('nominal').textContent=fmtMm(d)+' mm';
@@ -189,14 +191,13 @@ function calculate(){
  document.getElementById('max').textContent=fmtMm(max)+' mm';
  document.getElementById('min').textContent=fmtMm(min)+' mm';
  document.getElementById('width').textContent=tol+' µm ('+(tol/1000).toFixed(3)+' mm)';
+ document.getElementById('resultCard').classList.remove('hidden');
 }
-document.getElementById('diameter').addEventListener('input',calculate);
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
  let refreshing=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!refreshing){refreshing=true;location.reload();}});
  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
 }
-calculate();
 </script>
 </body>
 </html>
