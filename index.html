@@ -8,7 +8,7 @@
 <title>류테크 공차 계산기</title>
 <link rel="manifest" href="manifest.webmanifest">
 <style>
-:root{--blue:#1769aa;--blue2:#0e568f;--pale:#eaf3fb;--ink:#1d2939;--muted:#667085;--line:#e3e8ef;--bg:#f2f5f9;--green:#087b53}
+:root{--blue:#1769aa;--blue2:#0e568f;--pale:#eaf3fb;--ink:#1d2939;--muted:#667085;--line:#e3e8ef;--bg:#f2f5f9;--green:#087b53;--red:#c92a2a}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans KR",Arial,sans-serif;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}
 header{max-width:620px;margin:0 auto;padding:22px 4px 8px}
@@ -28,13 +28,12 @@ main{max-width:620px;margin:0 auto 30px}
 .prefix{background:var(--pale);color:var(--blue);font-size:23px;font-weight:850;padding:12px 15px;border-right:1px solid #d8e4f0}
 input{width:100%;min-width:0;border:0;outline:0;padding:13px 14px;font-size:23px;font-weight:700;color:var(--ink)}
 .hint{font-size:12px;color:var(--muted);line-height:1.55;margin:8px 1px 0}
-.calc{width:100%;border:0;background:var(--blue);color:white;border-radius:12px;padding:15px;font-size:17px;font-weight:800;margin-top:15px}
-.calc:active{background:var(--blue2)}
+.hint.err{color:var(--red);font-weight:700}
 .result-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .result-tag{font-size:12px;color:var(--green);background:#e8f6ef;padding:6px 9px;border-radius:20px;font-weight:800}
 .symbol{display:flex;align-items:center;gap:8px;font-size:25px;font-weight:900;color:var(--blue);margin:8px 0 3px}
 .tol-stack{display:inline-flex;flex-direction:column;justify-content:center;font-size:13px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
-.ver{font-size:13px;font-weight:700;color:var(--muted);margin-left:6px;vertical-align:middle}
+.ver{font-size:15.5px;font-weight:700;color:var(--muted);margin-left:6px;vertical-align:middle}
 .range{font-size:22px;font-weight:900;letter-spacing:-.5px;color:var(--green);margin:7px 0 14px;overflow-wrap:anywhere}
 .unit{font-size:12px;color:var(--muted);font-weight:500}
 table{width:100%;border-collapse:collapse;font-size:14px}
@@ -48,13 +47,13 @@ footer{max-width:620px;margin:0 auto;padding:4px 4px 24px;color:var(--muted);fon
 </head>
 <body>
 <header>
- <div class="brand"><div class="logo">⚙</div><div><h1>류테크 공차 계산기<span class="ver">V3.2</span></h1><p class="sub">ISO 286 기준 · 구멍 및 축 공차 계산</p></div></div>
+ <div class="brand"><div class="logo">⚙</div><div><h1>류테크 공차 계산기<span class="ver">V3.3</span></h1><p class="sub">ISO 286 기준 · 구멍 및 축 공차 계산</p></div></div>
 </header>
 <main>
  <section class="card">
   <h2 class="section-title">1. 기본 치수 입력</h2>
   <div class="field"><span class="prefix">Ø</span><input id="diameter" type="number" inputmode="decimal" step="any" min="0.001" max="500" value="20" aria-label="기본 치수(mm)"></div>
-  <p class="hint">단위: mm · 입력 범위: 0 초과 500mm 이하</p>
+  <p class="hint" id="diameterHint">단위: mm · 입력 범위: 0 초과 500mm 이하</p>
  </section>
  <section class="card">
   <h2 class="section-title">2. 가공 부위 선택</h2>
@@ -81,10 +80,7 @@ footer{max-width:620px;margin:0 auto;padding:4px 4px 24px;color:var(--muted);fon
    <button class="choice" data-grade="8">IT8</button>
   </div>
  </section>
- <section class="card">
-  <button class="calc" id="calculate">공차 계산하기</button>
- </section>
- <section class="card hidden" id="resultCard" aria-live="polite">
+ <section class="card" id="resultCard" aria-live="polite">
   <div class="result-head"><h2 class="section-title" style="margin:0">계산 결과</h2><span class="result-tag">ISO 286 표 데이터</span></div>
   <div class="symbol" id="symbol"></div>
   <div class="range" id="range"></div>
@@ -132,28 +128,49 @@ function setPart(next){
  document.getElementById('positionHint').textContent=next==='hole'?'구멍(내경)용 대문자 공차 위치입니다.':'축(외경)용 소문자 공차 위치입니다.';
  bindPositionButtons();
  document.querySelectorAll('#partChoices .choice').forEach(b=>b.classList.toggle('active',b.dataset.part===next));
- document.getElementById('resultCard').classList.add('hidden');
+ calculate();
 }
 function bindPositionButtons(){
  document.querySelectorAll('#positionChoices .choice').forEach(b=>b.addEventListener('click',()=>{
   position=b.dataset.position;
   document.querySelectorAll('#positionChoices .choice').forEach(x=>x.classList.toggle('active',x===b));
-  document.getElementById('resultCard').classList.add('hidden');
+  calculate();
  }));
 }
 document.querySelectorAll('#partChoices .choice').forEach(b=>b.addEventListener('click',()=>setPart(b.dataset.part)));
 document.querySelectorAll('#gradeChoices .choice').forEach(b=>b.addEventListener('click',()=>{
- grade=Number(b.dataset.grade);selectButtons('gradeChoices','grade',grade);document.getElementById('resultCard').classList.add('hidden');
+ grade=Number(b.dataset.grade);selectButtons('gradeChoices','grade',grade);calculate();
 }));
 bindPositionButtons();
 function fmtMm(v){return v.toFixed(3);}
 function fmtDev(v){return (v>0?'+':'')+(v/1000).toFixed(3)+' mm';}
 function fmtDrawingDev(v){if(v===0)return '0';return (v>0?'+':'')+(v/1000).toFixed(3);}
+function clearResult(){
+ document.getElementById('symbol').innerHTML=`<span>Ø - ${position}${grade}</span>`;
+ document.getElementById('range').textContent='- ~ - mm';
+ ['nominal','upper','lower','max','min','width'].forEach(id=>{
+  document.getElementById(id).textContent='-';
+ });
+}
 function calculate(){
- const d=Number(document.getElementById('diameter').value);
- if(!Number.isFinite(d)||d<=0||d>500){alert('기본 치수는 0 초과 500mm 이하로 입력하세요.');return;}
+ const raw=document.getElementById('diameter').value.trim();
+ const d=Number(raw);
+ const hint=document.getElementById('diameterHint');
+ if(!raw||!Number.isFinite(d)||d<=0||d>500){
+  hint.textContent='0 초과 500mm 이하 숫자를 입력하세요.';
+  hint.classList.add('err');
+  clearResult();
+  return;
+ }
  const idx=bandIndex(d);
- if(idx<0){alert('지원하는 치수 범위를 확인하세요.');return;}
+ if(idx<0){
+  hint.textContent='지원하는 치수 범위(0 초과 500mm 이하)를 확인하세요.';
+  hint.classList.add('err');
+  clearResult();
+  return;
+ }
+ hint.textContent='단위: mm · 입력 범위: 0 초과 500mm 이하';
+ hint.classList.remove('err');
  const tol=itTable[grade][idx];
  let upper,lower;
  if(part==='hole'){
@@ -172,10 +189,8 @@ function calculate(){
  document.getElementById('max').textContent=fmtMm(max)+' mm';
  document.getElementById('min').textContent=fmtMm(min)+' mm';
  document.getElementById('width').textContent=tol+' µm ('+(tol/1000).toFixed(3)+' mm)';
- document.getElementById('resultCard').classList.remove('hidden');
 }
-document.getElementById('calculate').addEventListener('click',calculate);
-document.getElementById('diameter').addEventListener('keydown',e=>{if(e.key==='Enter')calculate();});
+document.getElementById('diameter').addEventListener('input',calculate);
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
  let refreshing=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!refreshing){refreshing=true;location.reload();}});
