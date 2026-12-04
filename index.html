@@ -24,7 +24,11 @@ main{max-width:620px;margin:0 auto 30px}
 .choice{border:1px solid #d5dde7;background:#fff;color:#344054;border-radius:10px;padding:11px 15px;font-size:15px;font-weight:750;min-width:58px}
 .choice.active{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 2px 6px #1769aa35}
 .segment .choice{width:100%;padding:13px 8px}
+.input-row{display:flex;align-items:stretch;gap:8px;max-width:340px}
 .field{display:flex;align-items:center;max-width:235px;border:1.5px solid #cbd5e1;border-radius:12px;overflow:hidden;background:#fff;cursor:text}
+.input-row .field{flex:1 1 auto;max-width:none;min-width:0}
+.reset-btn{flex:none;border:1.5px solid var(--green);background:var(--green);color:#fff;font-family:inherit;font-size:16px;font-weight:850;letter-spacing:-.3px;border-radius:12px;padding:0 18px;cursor:pointer;box-shadow:0 2px 6px #087b5330}
+.reset-btn:active{background:#06613f;border-color:#06613f}
 .prefix{background:var(--pale);color:var(--blue);font-size:23px;font-weight:850;padding:12px 15px;border-right:1px solid #d8e4f0;flex:none}
 .suffix{padding:0 14px 0 2px;font-size:19px;font-weight:750;color:var(--muted);flex:none}
 input{width:100%;min-width:0;border:0;outline:0;padding:13px 2px 13px 10px;font-size:23px;font-weight:700;color:var(--ink);text-align:right}
@@ -49,12 +53,15 @@ footer{max-width:620px;margin:0 auto;padding:4px 4px 24px;color:var(--muted);fon
 </head>
 <body>
 <header>
- <div class="brand"><div class="logo">⚙</div><div><h1>류테크 공차 계산기<span class="ver">V3.5</span></h1><p class="sub">ISO 286 기준 · 구멍 및 축 공차 계산</p></div></div>
+ <div class="brand"><div class="logo">⚙</div><div><h1>류테크 공차 계산기<span class="ver">V3.6</span></h1><p class="sub">ISO 286 기준 · 구멍 및 축 공차 계산</p></div></div>
 </header>
 <main>
  <section class="card">
   <h2 class="section-title">1. 기본 치수 입력</h2>
-  <div class="field" onclick="document.getElementById('diameter').focus()"><span class="prefix">Ø</span><input id="diameter" type="number" inputmode="decimal" step="any" min="0.001" max="500" value="" placeholder="예: 20" aria-label="기본 치수(mm)"><span class="suffix">mm</span></div>
+  <div class="input-row">
+   <div class="field" onclick="document.getElementById('diameter').focus()"><span class="prefix">Ø</span><input id="diameter" type="number" inputmode="decimal" step="any" min="0.001" max="500" value="" placeholder="예: 20" aria-label="기본 치수(mm)"><span class="suffix">mm</span></div>
+   <button type="button" class="reset-btn" id="resetBtn">초기화</button>
+  </div>
   <p class="hint" id="diameterHint">입력 범위: 0 초과 500mm 이하</p>
  </section>
  <section class="card">
@@ -142,6 +149,24 @@ document.querySelectorAll('#gradeChoices .choice').forEach(b=>b.addEventListener
  selectButtons('gradeChoices','grade',grade);
  tryAutoCalculate();
 }));
+function resetSelections(){
+ part=null;
+ position=null;
+ grade=null;
+ document.querySelectorAll('#partChoices .choice, #gradeChoices .choice').forEach(b=>b.classList.remove('active'));
+ document.getElementById('positionChoices').innerHTML='';
+ document.getElementById('positionHint').textContent='먼저 2번에서 구멍 또는 축을 선택하세요.';
+ hideResult();
+}
+function resetAll(){
+ document.getElementById('diameter').value='';
+ const hint=document.getElementById('diameterHint');
+ hint.textContent='입력 범위: 0 초과 500mm 이하';
+ hint.classList.remove('err');
+ resetSelections();
+ document.getElementById('diameter').focus();
+}
+document.getElementById('resetBtn').addEventListener('click',resetAll);
 document.getElementById('diameter').addEventListener('input',()=>{
  const raw=document.getElementById('diameter').value.trim();
  const d=Number(raw);
@@ -153,13 +178,7 @@ document.getElementById('diameter').addEventListener('input',()=>{
   hint.textContent='입력 범위: 0 초과 500mm 이하';
   hint.classList.remove('err');
  }
- part=null;
- position=null;
- grade=null;
- document.querySelectorAll('#partChoices .choice, #gradeChoices .choice').forEach(b=>b.classList.remove('active'));
- document.getElementById('positionChoices').innerHTML='';
- document.getElementById('positionHint').textContent='먼저 2번에서 구멍 또는 축을 선택하세요.';
- hideResult();
+ resetSelections();
 });
 function fmtMm(v){return v.toFixed(3);}
 function fmtDev(v){return (v>0?'+':'')+(v/1000).toFixed(3)+' mm';}

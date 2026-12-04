@@ -1,4 +1,4 @@
-const CACHE='ryutech-tolerance-v3.5';
+const CACHE='ryutech-tolerance-v3.6';
 const FILES=['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{
   self.skipWaiting();
