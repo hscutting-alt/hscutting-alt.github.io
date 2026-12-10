@@ -373,6 +373,35 @@
     background: var(--gold); color: var(--gold-ink);
     padding: 2px 8px; border-radius: 6px; margin-top: 2px;
   }
+
+  .install-banner[hidden] { display: none !important; }
+  .install-banner {
+    background: var(--card);
+    border: 1.5px solid var(--accent);
+    border-radius: 16px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 4px 12px rgba(0, 119, 182, 0.12);
+  }
+  .install-text { min-width: 0; }
+  .install-title { font-size: 15px; font-weight: 800; color: var(--ink); }
+  .install-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .install-btn {
+    flex-shrink: 0;
+    border: none;
+    border-radius: 12px;
+    background: #1d6bf3;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 800;
+    padding: 10px 14px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .install-btn:active { opacity: 0.85; }
 </style>
 </head>
 <body>
@@ -381,6 +410,14 @@
   <div class="hero-title-box">
     <div class="hero-title">🌴 RYU Tech · 다낭 날씨</div>
     <div class="hero-sub">한국·베트남 시간 · 실시간 환율 · 일별/시간별 예보</div>
+  </div>
+
+  <div class="install-banner" id="installBanner" hidden>
+    <div class="install-text">
+      <div class="install-title">📲 홈 화면에 앱으로 설치하기</div>
+      <div class="install-sub">한 번 설치하면 브라우저 없이 바로 열립니다.</div>
+    </div>
+    <button type="button" class="install-btn" id="installBtn">앱 설치하기</button>
   </div>
 
   <div class="top-bar">
@@ -758,6 +795,38 @@
       navigator.serviceWorker.register('/danang/sw.js?v=2', { scope: '/danang/' }).catch(() => {});
     });
   }
+
+  let deferredInstallPrompt = null;
+  const installBanner = document.getElementById('installBanner');
+  const installBtn = document.getElementById('installBtn');
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+  if (!isStandalone) {
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (installBanner) installBanner.hidden = false;
+    });
+  }
+
+  if (installBtn) {
+    installBtn.addEventListener('click', async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      try {
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        if (outcome === 'accepted' && installBanner) {
+          installBanner.hidden = true;
+        }
+      } catch (e) {}
+      deferredInstallPrompt = null;
+    });
+  }
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    if (installBanner) installBanner.hidden = true;
+  });
 </script>
 </body>
 </html>
