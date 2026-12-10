@@ -675,11 +675,22 @@
       krwEl.value = rate ? formatInt(vnd / rate) : '';
     });
 
+    let activeCalcInput = krwEl;
+    krwEl.addEventListener('focus', () => { activeCalcInput = krwEl; });
+    vndEl.addEventListener('focus', () => { activeCalcInput = vndEl; });
+
     const resetBtn = document.getElementById('fxResetBtn');
     if (resetBtn) {
+      resetBtn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+      });
+      resetBtn.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+      });
       resetBtn.addEventListener('click', () => {
         krwEl.value = '';
         vndEl.value = '';
+        (activeCalcInput || krwEl).focus();
       });
     }
   }
