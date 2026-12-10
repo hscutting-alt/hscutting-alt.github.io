@@ -1,4 +1,4 @@
-const CACHE = 'danang-weather-v1.0';
+const CACHE = 'danang-weather-v1.1';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
@@ -19,8 +19,8 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (url.origin !== location.origin) return;
 
-  const isHtml = e.request.mode === 'navigate' || url.pathname === '/danang/' || url.pathname.endsWith('/index.html');
-  if (isHtml) {
+  const isFresh = e.request.mode === 'navigate' || url.pathname === '/danang/' || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/manifest.webmanifest');
+  if (isFresh) {
     e.respondWith(
       fetch(e.request, { cache: 'no-store' }).then((res) => {
         if (res && res.ok) {
