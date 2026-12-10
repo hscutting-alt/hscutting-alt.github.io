@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0077b6">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="다낭 날씨">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌤️</text></svg>">
+<title>다낭 날씨 · 환율</title>
+<style>
+  :root {
+    --bg: #f0f6fc;
+    --card: #ffffff;
+    --card-sub: #f6faff;
+    --ink: #0f2537;
+    --muted: #5a7288;
+    --line: #d6e4f0;
+    --accent: #0077b6;
+    --accent-dark: #023e8a;
+    --accent-soft: #e0f2fe;
+    --gold: #ffb703;
+    --gold-ink: #1e293b;
+    --notice-bg: #fffbeb;
+    --notice-line: #fde68a;
+    --rain: #0284c7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b1622;
+      --card: #132234;
+      --card-sub: #192b40;
+      --ink: #eef5fc;
+      --muted: #93acc4;
+      --line: #263d56;
+      --accent: #38bdf8;
+      --accent-dark: #0ea5e9;
+      --accent-soft: #173552;
+      --gold: #ffb703;
+      --gold-ink: #0f172a;
+      --notice-bg: #241e0d;
+      --notice-line: #5c4918;
+      --rain: #38bdf8;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, 'Malgun Gothic', '맑은 고딕', system-ui, sans-serif;
+    line-height: 1.45;
+  }
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 14px 14px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .hero-title-box {
+    background: linear-gradient(135deg, #023e8a, #0077b6);
+    color: #ffffff;
+    border-radius: 18px;
+    padding: 16px 18px;
+    text-align: center;
+    box-shadow: 0 4px 14px rgba(2, 62, 138, 0.18);
+  }
+  .hero-title {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+  .hero-sub {
+    font-size: 13px;
+    opacity: 0.88;
+    margin-top: 4px;
+    font-weight: 500;
+  }
+
+  .top-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    align-items: stretch;
+  }
+  .pill-box {
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    border-radius: 16px;
+    padding: 12px 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+  }
+  .pill-box.vn {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .pill-label {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--muted);
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .pill-box.vn .pill-label { color: var(--accent-dark); }
+  @media (prefers-color-scheme: dark) {
+    .pill-box.vn .pill-label { color: var(--accent); }
+  }
+  .pill-time {
+    font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+    font-size: clamp(24px, 6.8vw, 36px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    margin-top: 2px;
+    white-space: nowrap;
+  }
+  .pill-date {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .fx-box {
+    grid-column: 1 / -1;
+    background: linear-gradient(135deg, #0077b6, #023e8a);
+    color: #ffffff;
+    border-radius: 16px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+  }
+  .fx-title {
+    font-size: 24px;
+    font-weight: 800;
+    opacity: 0.96;
+    white-space: nowrap;
+  }
+  .fx-vals {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+  }
+  .fx-val {
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+
+  .panel {
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    border-radius: 18px;
+    padding: 14px;
+  }
+
+  .day-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .day-tab {
+    border: 1.5px solid var(--line);
+    background: var(--card-sub);
+    color: var(--ink);
+    border-radius: 14px;
+    padding: 10px 4px;
+    text-align: center;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s ease;
+  }
+  .day-tab.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(0, 119, 182, 0.25);
+  }
+  .day-num { font-size: 22px; font-weight: 800; line-height: 1.1; }
+  .day-wk { font-size: 13px; opacity: 0.85; margin-top: 3px; }
+
+  .daily-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--card-sub);
+    border-radius: 14px;
+    padding: 16px;
+  }
+  .daily-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .daily-icon { font-size: 46px; line-height: 1; flex-shrink: 0; }
+  .daily-desc { font-size: 20px; font-weight: 800; }
+  .daily-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .daily-right { text-align: right; flex-shrink: 0; }
+  .daily-temps { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+  .daily-temps .min { color: var(--muted); font-size: 17px; font-weight: 600; }
+  .daily-pop { font-size: 14px; font-weight: 700; color: var(--rain); margin-top: 3px; }
+
+  .panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .panel-title { font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+  .panel-badge {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .hourly-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  @media (min-width: 560px) {
+    .hourly-grid { grid-template-columns: repeat(6, 1fr); }
+  }
+  .hour-cell {
+    background: var(--card-sub);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 4px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .hour-cell.daytime { border-color: rgba(0, 119, 182, 0.25); }
+  .hour-t { font-size: 13px; font-weight: 700; color: var(--muted); }
+  .hour-ic { font-size: 24px; line-height: 1.1; }
+  .hour-deg { font-size: 17px; font-weight: 800; }
+  .hour-pop { font-size: 13px; font-weight: 700; color: var(--rain); }
+  .hour-pop.low { color: var(--muted); font-weight: 500; }
+
+  .notice-panel {
+    background: var(--notice-bg);
+    border: 1.5px solid var(--notice-line);
+    border-radius: 18px;
+    padding: 16px;
+  }
+  .notice-title { font-size: 17px; font-weight: 800; margin-bottom: 12px; }
+  .notice-list {
+    margin: 0; padding: 0; list-style: none;
+    display: flex; flex-direction: column; gap: 10px; font-size: 15px;
+  }
+  .notice-item { display: flex; gap: 8px; align-items: flex-start; }
+  .notice-tag {
+    flex-shrink: 0; font-size: 13px; font-weight: 800;
+    background: var(--gold); color: var(--gold-ink);
+    padding: 2px 8px; border-radius: 6px; margin-top: 2px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero-title-box">
+    <div class="hero-title">🌴 RYU Tech · 다낭 날씨</div>
+    <div class="hero-sub">한국·베트남 시간 · 실시간 환율 · 일별/시간별 예보</div>
+  </div>
+
+  <div class="top-bar">
+    <div class="pill-box">
+      <div class="pill-label">🇰🇷 한국 시간</div>
+      <div class="pill-time" id="krTime">--:--:--</div>
+      <div class="pill-date" id="krDate">----</div>
+    </div>
+    <div class="pill-box vn">
+      <div class="pill-label">🇻🇳 베트남 시간 (-2h)</div>
+      <div class="pill-time" id="vnTime">--:--:--</div>
+      <div class="pill-date" id="vnDate">----</div>
+    </div>
+    <div class="fx-box" id="fxBox" title="누르면 환율 새로고침">
+      <div class="fx-title">💱 실시간 환율 ↻</div>
+      <div class="fx-vals">
+        <div class="fx-val" id="fxVnd">100동 ≈ --원</div>
+        <div class="fx-val" id="fxUsd">$1 ≈ --원</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="day-tabs" id="dayTabs"></div>
+    <div class="daily-summary" id="dailySummary">
+      <div class="daily-left">
+        <div class="daily-icon">⏳</div>
+        <div>
+          <div class="daily-desc">날씨 불러오는 중...</div>
+          <div class="daily-sub">베트남 다낭 현지 기준</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <div class="panel-title">🕒 해당 날짜 시간별 날씨</div>
+      <div class="panel-badge" id="hourlyBadge">12월 13일 (일)</div>
+    </div>
+    <div class="hourly-grid" id="hourlyGrid"></div>
+  </div>
+
+  <div class="notice-panel">
+    <div class="notice-title">★ 공지</div>
+    <ul class="notice-list">
+      <li class="notice-item">
+        <span class="notice-tag">날씨</span>
+        <span>낮 28~30°C · 밤 23°C, 간헐적 이슬비 예보 — 접이식 우산 &amp; 얇은 긴팔 1벌 챙기기</span>
+      </li>
+      <li class="notice-item">
+        <span class="notice-tag">환전</span>
+        <span>5만 원권 신권 준비 · 도착 직후 공항은 소액만 바꾸고 시내 허가 환전소 이용</span>
+      </li>
+    </ul>
+  </div>
+
+</div>
+
+<script>
+  const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+  const WEATHER_URL =
+    'https://api.open-meteo.com/v1/forecast' +
+    '?latitude=16.0544&longitude=108.2022' +
+    '&hourly=temperature_2m,precipitation_probability,weathercode' +
+    '&daily=weathercode,temperature_2m_max,temperature_2m_min,precipitation_probability_max' +
+    '&timezone=Asia%2FHo_Chi_Minh' +
+    '&start_date=2026-12-13&end_date=2026-12-16';
+  const FX_URL = 'https://open.er-api.com/v6/latest/USD';
+
+  let daysData = [];
+  let selectedDate = localStorage.getItem('dn_sel_date') || '2026-12-13';
+
+  function wmoInfo(code) {
+    if (code === 0) return { icon: '☀️', text: '맑음' };
+    if (code <= 2) return { icon: '🌤️', text: '구름 조금' };
+    if (code === 3) return { icon: '☁️', text: '흐림' };
+    if (code === 45 || code === 48) return { icon: '🌫️', text: '안개' };
+    if (code >= 51 && code <= 57) return { icon: '🌦️', text: '이슬비' };
+    if (code >= 61 && code <= 67) return { icon: '🌧️', text: '비' };
+    if (code >= 80 && code <= 82) return { icon: '🌦️', text: '소나기' };
+    if (code >= 95) return { icon: '⛈️', text: '뇌우' };
+    return { icon: '🌤️', text: '구름' };
+  }
+
+  function formatZone(tz) {
+    const now = new Date();
+    const parts = new Intl.DateTimeFormat('ko-KR', {
+      timeZone: tz,
+      month: 'numeric',
+      day: 'numeric',
+      weekday: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false
+    }).formatToParts(now);
+    const get = (t) => (parts.find(p => p.type === t) || {}).value || '';
+    return {
+      time: `${get('hour')}:${get('minute')}:${get('second')}`,
+      date: `${get('month')}월 ${get('day')}일 (${get('weekday')})`
+    };
+  }
+
+  function tickClocks() {
+    const kr = formatZone('Asia/Seoul');
+    const vn = formatZone('Asia/Ho_Chi_Minh');
+    document.getElementById('krTime').textContent = kr.time;
+    document.getElementById('krDate').textContent = kr.date;
+    document.getElementById('vnTime').textContent = vn.time;
+    document.getElementById('vnDate').textContent = vn.date;
+  }
+
+  function renderWeather() {
+    const tabsEl = document.getElementById('dayTabs');
+    tabsEl.innerHTML = '';
+    if (!daysData.length) return;
+
+    if (!daysData.some(d => d.date === selectedDate)) {
+      selectedDate = daysData[0].date;
+    }
+
+    daysData.forEach(d => {
+      const dt = new Date(d.date + 'T00:00:00+07:00');
+      const wk = WEEKDAYS[dt.getDay()];
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'day-tab' + (d.date === selectedDate ? ' active' : '');
+      btn.innerHTML = `<div class="day-num">${d.day_num}일</div><div class="day-wk">${wk}요일</div>`;
+      btn.onclick = () => {
+        selectedDate = d.date;
+        localStorage.setItem('dn_sel_date', selectedDate);
+        renderWeather();
+      };
+      tabsEl.appendChild(btn);
+    });
+
+    const cur = daysData.find(d => d.date === selectedDate) || daysData[0];
+    const info = wmoInfo(cur.code);
+    const dt = new Date(cur.date + 'T00:00:00+07:00');
+    const wk = WEEKDAYS[dt.getDay()];
+
+    document.getElementById('dailySummary').innerHTML = `
+      <div class="daily-left">
+        <div class="daily-icon">${info.icon}</div>
+        <div>
+          <div class="daily-desc">12/${cur.day_num}(${wk}) · ${info.text}</div>
+          <div class="daily-sub">베트남 다낭 현지 기준</div>
+        </div>
+      </div>
+      <div class="daily-right">
+        <div class="daily-temps">${cur.max}° <span class="min">/ ${cur.min}°</span></div>
+        <div class="daily-pop">강수확률 최대 ${cur.pop}%</div>
+      </div>
+    `;
+
+    document.getElementById('hourlyBadge').textContent = `12월 ${cur.day_num}일 (${wk})`;
+    const gridEl = document.getElementById('hourlyGrid');
+    gridEl.innerHTML = '';
+    const hours = (cur.hourly || []).filter(h => h.hour % 2 === 0);
+    hours.forEach(h => {
+      const hi = wmoInfo(h.code);
+      const cell = document.createElement('div');
+      cell.className = 'hour-cell' + (h.hour >= 8 && h.hour <= 20 ? ' daytime' : '');
+      cell.innerHTML = `
+        <div class="hour-t">${String(h.hour).padStart(2, '0')}시</div>
+        <div class="hour-ic">${hi.icon}</div>
+        <div class="hour-deg">${h.temp}°</div>
+        <div class="hour-pop ${h.pop < 30 ? 'low' : ''}">${h.pop}%</div>
+      `;
+      gridEl.appendChild(cell);
+    });
+  }
+
+  async function loadWeather() {
+    try {
+      const r = await fetch(WEATHER_URL);
+      const w = await r.json();
+      const dRaw = w.daily || {};
+      const hRaw = w.hourly || {};
+      const hByDay = {};
+      (hRaw.time || []).forEach((t, i) => {
+        const [dayStr, hStr] = t.split('T');
+        if (!hByDay[dayStr]) hByDay[dayStr] = [];
+        hByDay[dayStr].push({
+          hour: parseInt(hStr.split(':')[0], 10),
+          temp: Math.round(hRaw.temperature_2m[i]),
+          pop: hRaw.precipitation_probability[i] || 0,
+          code: hRaw.weathercode[i] || 0
+        });
+      });
+      daysData = (dRaw.time || []).map((dayStr, i) => ({
+        date: dayStr,
+        day_num: parseInt(dayStr.split('-')[2], 10),
+        code: dRaw.weathercode[i] || 0,
+        max: Math.round(dRaw.temperature_2m_max[i]),
+        min: Math.round(dRaw.temperature_2m_min[i]),
+        pop: dRaw.precipitation_probability_max[i] || 0,
+        hourly: hByDay[dayStr] || []
+      }));
+      localStorage.setItem('dn_weather_cache', JSON.stringify(daysData));
+      renderWeather();
+    } catch (e) {
+      const cached = localStorage.getItem('dn_weather_cache');
+      if (cached) {
+        daysData = JSON.parse(cached);
+        renderWeather();
+      }
+    }
+  }
+
+  async function loadFx() {
+    try {
+      const r = await fetch(FX_URL);
+      const d = await r.json();
+      const rates = d.rates || {};
+      if (rates.KRW && rates.VND) {
+        const fx = {
+          vnd100_krw: Math.round((rates.KRW / rates.VND) * 100 * 100) / 100,
+          usd_krw: Math.round(rates.KRW)
+        };
+        localStorage.setItem('dn_fx_cache', JSON.stringify(fx));
+        document.getElementById('fxVnd').textContent = `100동 ≈ ${fx.vnd100_krw}원`;
+        document.getElementById('fxUsd').textContent = `$1 ≈ ${fx.usd_krw.toLocaleString()}원`;
+      }
+    } catch (e) {
+      const cached = localStorage.getItem('dn_fx_cache');
+      if (cached) {
+        const fx = JSON.parse(cached);
+        document.getElementById('fxVnd').textContent = `100동 ≈ ${fx.vnd100_krw}원`;
+        document.getElementById('fxUsd').textContent = `$1 ≈ ${fx.usd_krw.toLocaleString()}원`;
+      }
+    }
+  }
+
+  tickClocks();
+  setInterval(tickClocks, 1000);
+
+  const cw = localStorage.getItem('dn_weather_cache');
+  if (cw) { daysData = JSON.parse(cw); renderWeather(); }
+  const cf = localStorage.getItem('dn_fx_cache');
+  if (cf) {
+    const fx = JSON.parse(cf);
+    document.getElementById('fxVnd').textContent = `100동 ≈ ${fx.vnd100_krw}원`;
+    document.getElementById('fxUsd').textContent = `$1 ≈ ${fx.usd_krw.toLocaleString()}원`;
+  }
+
+  loadWeather();
+  loadFx();
+  document.getElementById('fxBox').onclick = () => { loadFx(); loadWeather(); };
+</script>
+</body>
+</html>
