@@ -723,8 +723,26 @@
     if (document.visibilityState === 'visible') {
       loadWeather();
       loadFx();
+      if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+        navigator.serviceWorker.getRegistration('/danang/').then((reg) => {
+          if (reg) reg.update();
+        }).catch(() => {});
+      }
     }
   });
+
+  if ('serviceWorker' in navigator) {
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!refreshing) {
+        refreshing = true;
+        location.reload();
+      }
+    });
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/danang/sw.js', { scope: '/danang/' }).catch(() => {});
+    });
+  }
 </script>
 </body>
 </html>
