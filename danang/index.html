@@ -161,6 +161,83 @@
     line-height: 1.25;
     white-space: nowrap;
   }
+  .fx-calc {
+    grid-column: 1 / -1;
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    border-radius: 16px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .fx-calc-title {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -0.02em;
+  }
+  .fx-calc-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 8px;
+  }
+  .fx-input-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+  }
+  .fx-input-label {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .fx-field {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--bg);
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    padding: 8px 10px;
+  }
+  .fx-field:focus-within {
+    border-color: var(--accent);
+  }
+  .fx-field input {
+    width: 100%;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 17px;
+    font-weight: 800;
+    text-align: right;
+    outline: none;
+  }
+  .fx-unit {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .fx-arrow {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--accent);
+    padding-top: 16px;
+    user-select: none;
+  }
+  .weather-title {
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -0.02em;
+    margin-bottom: 10px;
+  }
 
   .panel {
     background: var(--card);
@@ -299,9 +376,30 @@
         <div class="fx-val" id="fxUsd">$1 ≈ --원</div>
       </div>
     </div>
+    <div class="fx-calc">
+      <div class="fx-calc-title">🧮 원 ↔ 동 계산기</div>
+      <div class="fx-calc-row">
+        <div class="fx-input-wrap">
+          <label class="fx-input-label" for="krwInput">🇰🇷 한국 돈</label>
+          <div class="fx-field">
+            <input id="krwInput" type="text" inputmode="numeric" placeholder="10,000" autocomplete="off">
+            <span class="fx-unit">원</span>
+          </div>
+        </div>
+        <div class="fx-arrow">⇄</div>
+        <div class="fx-input-wrap">
+          <label class="fx-input-label" for="vndInput">🇻🇳 베트남 돈</label>
+          <div class="fx-field">
+            <input id="vndInput" type="text" inputmode="numeric" placeholder="0" autocomplete="off">
+            <span class="fx-unit">동</span>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <div class="panel">
+    <div class="weather-title">🌤️ 다낭 날씨</div>
     <div class="day-tabs" id="dayTabs"></div>
     <div class="daily-summary" id="dailySummary">
       <div class="daily-left">
@@ -490,6 +588,74 @@
     }
   }
 
+  let currentFx = null;
+
+  function getVndPerKrw() {
+    if (!currentFx) return null;
+    if (currentFx.vnd_per_krw) return Number(currentFx.vnd_per_krw);
+    if (currentFx.vnd100_krw) return 100 / Number(currentFx.vnd100_krw);
+    return null;
+  }
+
+  function parseDigits(val) {
+    const num = Number(String(val || '').replace(/[^0-9]/g, ''));
+    return Number.isFinite(num) ? num : 0;
+  }
+
+  function formatInt(num) {
+    return num > 0 ? Math.round(num).toLocaleString('ko-KR') : '';
+  }
+
+  function applyFxDisplay(fx) {
+    if (!fx) return;
+    currentFx = fx;
+    document.getElementById('fxVnd').textContent = `100동 ≈ ${fx.vnd100_krw}원`;
+    document.getElementById('fxUsd').textContent = `$1 ≈ ${fx.usd_krw.toLocaleString()}원`;
+    const rate = getVndPerKrw();
+    const krwEl = document.getElementById('krwInput');
+    const vndEl = document.getElementById('vndInput');
+    if (rate && krwEl && vndEl) {
+      if (krwEl.value) {
+        vndEl.value = formatInt(parseDigits(krwEl.value) * rate);
+      } else {
+        vndEl.placeholder = formatInt(10000 * rate) || '0';
+      }
+    }
+  }
+
+  function bindFxCalc() {
+    const krwEl = document.getElementById('krwInput');
+    const vndEl = document.getElementById('vndInput');
+    if (!krwEl || !vndEl || krwEl.dataset.bound) return;
+    krwEl.dataset.bound = '1';
+
+    krwEl.addEventListener('input', () => {
+      const raw = krwEl.value.replace(/[^0-9]/g, '');
+      if (!raw) {
+        krwEl.value = '';
+        vndEl.value = '';
+        return;
+      }
+      const krw = Number(raw);
+      krwEl.value = formatInt(krw);
+      const rate = getVndPerKrw();
+      vndEl.value = rate ? formatInt(krw * rate) : '';
+    });
+
+    vndEl.addEventListener('input', () => {
+      const raw = vndEl.value.replace(/[^0-9]/g, '');
+      if (!raw) {
+        krwEl.value = '';
+        vndEl.value = '';
+        return;
+      }
+      const vnd = Number(raw);
+      vndEl.value = formatInt(vnd);
+      const rate = getVndPerKrw();
+      krwEl.value = rate ? formatInt(vnd / rate) : '';
+    });
+  }
+
   async function loadFx() {
     try {
       const r = await fetch(FX_URL);
@@ -498,32 +664,29 @@
       if (rates.KRW && rates.VND) {
         const fx = {
           vnd100_krw: Math.round((rates.KRW / rates.VND) * 100 * 100) / 100,
-          usd_krw: Math.round(rates.KRW)
+          usd_krw: Math.round(rates.KRW),
+          vnd_per_krw: Math.round((rates.VND / rates.KRW) * 1000000) / 1000000
         };
         localStorage.setItem('dn_fx_cache', JSON.stringify(fx));
-        document.getElementById('fxVnd').textContent = `100동 ≈ ${fx.vnd100_krw}원`;
-        document.getElementById('fxUsd').textContent = `$1 ≈ ${fx.usd_krw.toLocaleString()}원`;
+        applyFxDisplay(fx);
       }
     } catch (e) {
       const cached = localStorage.getItem('dn_fx_cache');
       if (cached) {
-        const fx = JSON.parse(cached);
-        document.getElementById('fxVnd').textContent = `100동 ≈ ${fx.vnd100_krw}원`;
-        document.getElementById('fxUsd').textContent = `$1 ≈ ${fx.usd_krw.toLocaleString()}원`;
+        applyFxDisplay(JSON.parse(cached));
       }
     }
   }
 
   tickClocks();
   setInterval(tickClocks, 1000);
+  bindFxCalc();
 
   const cw = localStorage.getItem('dn_weather_cache');
   if (cw) { daysData = JSON.parse(cw); renderWeather(); }
   const cf = localStorage.getItem('dn_fx_cache');
   if (cf) {
-    const fx = JSON.parse(cf);
-    document.getElementById('fxVnd').textContent = `100동 ≈ ${fx.vnd100_krw}원`;
-    document.getElementById('fxUsd').textContent = `$1 ≈ ${fx.usd_krw.toLocaleString()}원`;
+    applyFxDisplay(JSON.parse(cf));
   }
 
   loadWeather();
