@@ -239,6 +239,10 @@
     text-align: right;
     outline: none;
   }
+  .fx-field input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+  }
   .fx-unit {
     font-size: 13px;
     font-weight: 700;
@@ -406,7 +410,7 @@
         <div class="fx-input-wrap">
           <label class="fx-input-label" for="krwInput">🇰🇷 한국 돈</label>
           <div class="fx-field">
-            <input id="krwInput" type="text" inputmode="numeric" placeholder="0" autocomplete="off">
+            <input id="krwInput" type="search" inputmode="numeric" placeholder="0" autocomplete="off">
             <span class="fx-unit">원</span>
           </div>
         </div>
@@ -414,7 +418,7 @@
         <div class="fx-input-wrap">
           <label class="fx-input-label" for="vndInput">🇻🇳 베트남 돈</label>
           <div class="fx-field">
-            <input id="vndInput" type="text" inputmode="numeric" placeholder="0" autocomplete="off">
+            <input id="vndInput" type="search" inputmode="numeric" placeholder="0" autocomplete="off">
             <span class="fx-unit">동</span>
           </div>
         </div>
