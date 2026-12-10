@@ -1,7 +1,7 @@
 {
   "id": "/danang/",
-  "name": "RYU Tech · 다낭 날씨",
-  "short_name": "다낭 날씨",
+  "name": "다낭 날씨·환율",
+  "short_name": "다낭 날씨·환율",
   "start_url": "/danang/",
   "scope": "/danang/",
   "display": "standalone",
