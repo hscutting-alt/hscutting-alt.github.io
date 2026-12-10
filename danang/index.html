@@ -8,7 +8,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="다낭 날씨">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌤️</text></svg>">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
 <title>다낭 날씨 · 환율</title>
 <style>
   :root {
@@ -139,7 +140,8 @@
     justify-content: space-between;
     align-items: center;
     gap: 10px;
-    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
   }
   .fx-title {
     font-size: 24px;
@@ -290,8 +292,8 @@
       <div class="pill-time" id="vnTime">--:--:--</div>
       <div class="pill-date" id="vnDate">----</div>
     </div>
-    <div class="fx-box" id="fxBox" title="누르면 환율 새로고침">
-      <div class="fx-title">💱 실시간 환율 ↻</div>
+    <div class="fx-box" id="fxBox">
+      <div class="fx-title">💱 실시간 환율</div>
       <div class="fx-vals">
         <div class="fx-val" id="fxVnd">100동 ≈ --원</div>
         <div class="fx-val" id="fxUsd">$1 ≈ --원</div>
@@ -526,7 +528,12 @@
 
   loadWeather();
   loadFx();
-  document.getElementById('fxBox').onclick = () => { loadFx(); loadWeather(); };
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      loadWeather();
+      loadFx();
+    }
+  });
 </script>
 </body>
 </html>

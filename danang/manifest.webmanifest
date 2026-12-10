@@ -1,0 +1,18 @@
+{
+  "id": "/danang/",
+  "name": "RYU Tech · 다낭 날씨",
+  "short_name": "다낭 날씨",
+  "start_url": "/danang/",
+  "scope": "/danang/",
+  "display": "standalone",
+  "background_color": "#f0f6fc",
+  "theme_color": "#0077b6",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
