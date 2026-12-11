@@ -49,6 +49,13 @@ tr:last-child td{border-bottom:0}
 .note{background:#fff8e8;border:1px solid #f5e4b9;border-radius:12px;padding:12px;font-size:12px;line-height:1.6;color:#75551a}
 footer{max-width:620px;margin:0 auto;padding:4px 4px 24px;color:var(--muted);font-size:11px;line-height:1.6;text-align:center}
 .hidden{display:none}
+.install-banner[hidden]{display:none !important}
+.install-banner{background:#fff;border:1.5px solid var(--blue);border-radius:17px;padding:12px 14px;margin:13px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 4px 12px rgba(23,105,170,.12)}
+.install-text{min-width:0}
+.install-title{font-size:15px;font-weight:800;color:var(--ink)}
+.install-sub{font-size:12.5px;color:var(--muted);margin-top:2px}
+.install-btn{flex-shrink:0;border:none;border-radius:12px;background:var(--blue);color:#fff;font-family:inherit;font-size:14px;font-weight:800;padding:10px 14px;cursor:pointer;white-space:nowrap}
+.install-btn:active{opacity:.85}
 </style>
 </head>
 <body>
@@ -56,6 +63,13 @@ footer{max-width:620px;margin:0 auto;padding:4px 4px 24px;color:var(--muted);fon
  <div class="brand"><div class="logo">⚙</div><div><h1>류테크 공차 계산기<span class="ver">V3.6</span></h1><p class="sub">ISO 286 기준 · 구멍 및 축 공차 계산</p></div></div>
 </header>
 <main>
+ <div class="install-banner" id="installBanner" hidden>
+  <div class="install-text">
+   <div class="install-title">📲 홈 화면에 앱으로 설치하기</div>
+   <div class="install-sub">한 번 설치하면 브라우저 없이 바로 열립니다.</div>
+  </div>
+  <button type="button" class="install-btn" id="installBtn">앱 설치하기</button>
+ </div>
  <section class="card">
   <h2 class="section-title">1. 기본 치수 입력</h2>
   <div class="input-row">
@@ -218,6 +232,32 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!refreshing){refreshing=true;location.reload();}});
  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
 }
+let deferredInstallPrompt=null;
+const installBanner=document.getElementById('installBanner');
+const installBtn=document.getElementById('installBtn');
+const isStandalone=window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone===true;
+if(!isStandalone){
+ window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();
+  deferredInstallPrompt=e;
+  if(installBanner) installBanner.hidden=false;
+ });
+}
+if(installBtn){
+ installBtn.addEventListener('click',async()=>{
+  if(!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  try{
+   const {outcome}=await deferredInstallPrompt.userChoice;
+   if(outcome==='accepted' && installBanner) installBanner.hidden=true;
+  }catch(e){}
+  deferredInstallPrompt=null;
+ });
+}
+window.addEventListener('appinstalled',()=>{
+ deferredInstallPrompt=null;
+ if(installBanner) installBanner.hidden=true;
+});
 </script>
 </body>
 </html>
