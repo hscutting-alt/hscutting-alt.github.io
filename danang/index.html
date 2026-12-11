@@ -352,6 +352,7 @@
   .hour-cell.daytime { border-color: rgba(0, 119, 182, 0.25); }
   .hour-t { font-size: 13px; font-weight: 700; color: var(--muted); }
   .hour-ic { font-size: 24px; line-height: 1.1; }
+  .hour-cell.night .hour-ic { opacity: 0.65; }
   .hour-deg { font-size: 17px; font-weight: 800; }
   .hour-pop { font-size: 13px; font-weight: 700; color: var(--rain); }
   .hour-pop.low { color: var(--muted); font-weight: 500; }
@@ -515,16 +516,16 @@
   let daysData = [];
   let selectedDate = localStorage.getItem('dn_sel_date') || '2026-12-13';
 
-  function wmoInfo(code) {
-    if (code === 0) return { icon: '☀️', text: '맑음' };
-    if (code <= 2) return { icon: '🌤️', text: '구름 조금' };
+  function wmoInfo(code, isNight = false) {
+    if (code === 0) return { icon: isNight ? '🌙' : '☀️', text: '맑음' };
+    if (code <= 2) return { icon: isNight ? '☁️' : '🌤️', text: '구름 조금' };
     if (code === 3) return { icon: '☁️', text: '흐림' };
     if (code === 45 || code === 48) return { icon: '🌫️', text: '안개' };
-    if (code >= 51 && code <= 57) return { icon: '🌦️', text: '이슬비' };
+    if (code >= 51 && code <= 57) return { icon: isNight ? '🌧️' : '🌦️', text: '이슬비' };
     if (code >= 61 && code <= 67) return { icon: '🌧️', text: '비' };
-    if (code >= 80 && code <= 82) return { icon: '🌦️', text: '소나기' };
+    if (code >= 80 && code <= 82) return { icon: isNight ? '🌧️' : '🌦️', text: '소나기' };
     if (code >= 95) return { icon: '⛈️', text: '뇌우' };
-    return { icon: '🌤️', text: '구름' };
+    return { icon: isNight ? '☁️' : '🌤️', text: '구름' };
   }
 
   function formatZone(tz) {
@@ -603,9 +604,10 @@
     gridEl.innerHTML = '';
     const hours = (cur.hourly || []).filter(h => h.hour % 2 === 0);
     hours.forEach(h => {
-      const hi = wmoInfo(h.code);
+      const isNight = h.hour < 6 || h.hour >= 18;
+      const hi = wmoInfo(h.code, isNight);
       const cell = document.createElement('div');
-      cell.className = 'hour-cell' + (h.hour >= 8 && h.hour <= 20 ? ' daytime' : '');
+      cell.className = 'hour-cell' + (isNight ? ' night' : '') + (h.hour >= 8 && h.hour <= 20 ? ' daytime' : '');
       cell.innerHTML = `
         <div class="hour-t">${String(h.hour).padStart(2, '0')}시</div>
         <div class="hour-ic">${hi.icon}</div>
