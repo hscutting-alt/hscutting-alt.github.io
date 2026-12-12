@@ -1,4 +1,4 @@
-const CACHE='ryutech-tolerance-v5.0.0';
+const CACHE='ryutech-tolerance-v5.5.0';
 const FILES=[
   './',
   './index.html',
