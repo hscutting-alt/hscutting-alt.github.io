@@ -1,9 +1,20 @@
-const CACHE='ryutech-tolerance-v3.6.2';
-const FILES=['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png'];
+const CACHE='ryutech-tolerance-v5.0.0';
+const FILES=[
+  './',
+  './index.html',
+  './manifest.webmanifest',
+  './icon-192.png',
+  './icon-512.png',
+  './icon-caliper.png',
+  './icon-tap.png',
+  './logo-machining.gif'
+];
+
 self.addEventListener('install',e=>{
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)));
 });
+
 self.addEventListener('activate',e=>{
   e.waitUntil(
     caches.keys()
@@ -11,6 +22,7 @@ self.addEventListener('activate',e=>{
       .then(()=>self.clients.claim())
   );
 });
+
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET') return;
   const url=new URL(e.request.url);

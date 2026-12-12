@@ -1,8 +1,8 @@
 {
   "id": "/tolerance/",
-  "name": "류테크 공차 계산기",
-  "short_name": "류테크 공차",
-  "description": "ISO 286 기준 구멍과 축의 기계 공차 계산기",
+  "name": "류테크 현장 계산기",
+  "short_name": "류테크 계산기",
+  "description": "ISO 286 기준 구멍과 축의 공차 계산기 및 미터·관용(PT·PF·NPT) 탭 규격",
   "start_url": "/tolerance/index.html",
   "scope": "/tolerance/",
   "display": "standalone",
