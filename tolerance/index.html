@@ -89,7 +89,7 @@ footer{max-width:620px;margin:0 auto;padding:4px 4px 24px;color:var(--muted);fon
 </head>
 <body>
 <header>
- <div class="brand"><img class="logo" src="logo-machining.gif" alt="류테크 머시닝 센터" style="padding:0;object-fit:cover;border:1.5px solid #0e4a7c;"><div><h1>류테크 현장 계산기<span class="ver">V5.5</span></h1><p class="sub">ISO 286 공차 계산 · M / 헬리코일 / PT / PF / NPT 탭 규격</p></div></div>
+ <div class="brand"><img class="logo" src="logo-machining.gif" alt="류테크 머시닝 센터" style="padding:0;object-fit:cover;border:1.5px solid #0e4a7c;"><div><h1>류테크 현장 계산기<span class="ver">V5.6</span></h1><p class="sub">ISO 286 공차 계산 · M / 헬리코일 / PT / PF / NPT 탭 규격</p></div></div>
  <div class="folder-tabs" role="tablist">
   <button type="button" class="folder-tab active" data-tab="tolTab" role="tab" aria-selected="true"><img src="icon-caliper.png" alt="" style="width:30px;height:30px;object-fit:contain;flex:none;">공차 계산기</button>
   <button type="button" class="folder-tab" data-tab="tapTab" role="tab" aria-selected="false"><img src="icon-tap.png" alt="" style="width:30px;height:30px;object-fit:contain;flex:none;">탭 규격</button>
@@ -208,7 +208,7 @@ footer{max-width:620px;margin:0 auto;padding:4px 4px 24px;color:var(--muted);fon
   </div>
  </section>
 
- <section class="card">
+ <section class="card" style="text-align:center;">
   <div style="padding:2px 2px;font-size:14px;font-weight:700;line-height:1.55;color:#0f2942;">💬 추가하고 싶은 규격이나 기능이 있으시면<br><a href="mailto:hscutting@gmail.com" style="color:#1652a8;text-decoration:underline;font-weight:800;">hscutting@gmail.com</a>으로 메일 주세요.</div>
  </section>
 </main>
@@ -448,12 +448,12 @@ const helicoilList=[
  {name:'M5', bolt:'M5 × 0.8', p:0.8, al:'5.2', steel:'5.3', od:'6.04', d1:'5.17 ~ 5.42', l1d:'5.0', l15d:'7.5', l2d:'10.0', depth:'8.3 mm'},
  {name:'M6', bolt:'M6 × 1.0', p:1.0, al:'6.25', steel:'6.3', od:'7.30', d1:'6.22 ~ 6.52', l1d:'6.0', l15d:'9.0', l2d:'12.0', depth:'10.0 mm'},
  {name:'M8', bolt:'M8 × 1.25', p:1.25, al:'8.3', steel:'8.4', od:'9.62', d1:'8.27 ~ 8.63', l1d:'8.0', l15d:'12.0', l2d:'16.0', depth:'13.3 mm'},
- {name:'M8×1.0', bolt:'M8 × 1.0 (세목)', p:1.0, al:'8.25', steel:'8.3', od:'9.30', d1:'8.22 ~ 8.52', l1d:'8.0', l15d:'12.0', l2d:'16.0', depth:'13.0 mm'},
+ {name:'M8×1.0', bolt:'M8 × 1.0', p:1.0, al:'8.25', steel:'8.3', od:'9.30', d1:'8.22 ~ 8.52', l1d:'8.0', l15d:'12.0', l2d:'16.0', depth:'13.0 mm'},
  {name:'M10', bolt:'M10 × 1.5', p:1.5, al:'10.5', steel:'10.5', od:'11.95', d1:'10.33 ~ 10.74', l1d:'10.0', l15d:'15.0', l2d:'20.0', depth:'16.5 mm'},
- {name:'M10×1.25', bolt:'M10 × 1.25 (세목)', p:1.25, al:'10.25', steel:'10.4', od:'11.62', d1:'10.27 ~ 10.63', l1d:'10.0', l15d:'15.0', l2d:'20.0', depth:'16.3 mm'},
+ {name:'M10×1.25', bolt:'M10 × 1.25', p:1.25, al:'10.25', steel:'10.4', od:'11.62', d1:'10.27 ~ 10.63', l1d:'10.0', l15d:'15.0', l2d:'20.0', depth:'16.3 mm'},
  {name:'M12', bolt:'M12 × 1.75', p:1.75, al:'12.5', steel:'12.5', od:'14.27', d1:'12.38 ~ 12.84', l1d:'12.0', l15d:'18.0', l2d:'24.0', depth:'19.8 mm'},
- {name:'M12×1.25', bolt:'M12 × 1.25 (세목)', p:1.25, al:'12.25', steel:'12.25', od:'13.62', d1:'12.27 ~ 12.63', l1d:'12.0', l15d:'18.0', l2d:'24.0', depth:'19.3 mm'},
- {name:'M12×1.5', bolt:'M12 × 1.5 (세목)', p:1.5, al:'12.25', steel:'12.5', od:'13.95', d1:'12.33 ~ 12.74', l1d:'12.0', l15d:'18.0', l2d:'24.0', depth:'19.5 mm'},
+ {name:'M12×1.25', bolt:'M12 × 1.25', p:1.25, al:'12.25', steel:'12.25', od:'13.62', d1:'12.27 ~ 12.63', l1d:'12.0', l15d:'18.0', l2d:'24.0', depth:'19.3 mm'},
+ {name:'M12×1.5', bolt:'M12 × 1.5', p:1.5, al:'12.25', steel:'12.5', od:'13.95', d1:'12.33 ~ 12.74', l1d:'12.0', l15d:'18.0', l2d:'24.0', depth:'19.5 mm'},
  {name:'M14', bolt:'M14 × 2.0', p:2.0, al:'14.5', steel:'14.5', od:'16.60', d1:'14.43 ~ 14.95', l1d:'14.0', l15d:'21.0', l2d:'28.0', depth:'23.0 mm'},
  {name:'M16', bolt:'M16 × 2.0', p:2.0, al:'16.5', steel:'16.5', od:'18.60', d1:'16.43 ~ 16.95', l1d:'16.0', l15d:'24.0', l2d:'32.0', depth:'26.0 mm'},
  {name:'M18', bolt:'M18 × 2.5', p:2.5, al:'18.75', steel:'18.75', od:'21.25', d1:'18.54 ~ 19.14', l1d:'18.0', l15d:'27.0', l2d:'36.0', depth:'29.5 mm'},
@@ -535,7 +535,7 @@ function showTapResult(){
  }else if(tapType==='helicoil'){
   const d=helicoilList[tapIndex];
   tag.textContent='와이어 인서트 나사 (헬리코일)';
-  sym.textContent=`${d.bolt} (헬리코일 탭)`;
+  sym.textContent=`${d.bolt} (가는나사 헬리코일 탭)`;
   const isSame=(d.al===d.steel);
   hi.innerHTML=`
    <div class="tap-box single"><div class="tap-box-label">권장 기초홀 드릴 (알루미늄 모재 기준)</div><div class="tap-box-val">Ø ${d.al} mm</div><div style="font-size:14px;color:#334155;margin-top:6px;line-height:1.4;font-weight:700;">${isSame?'스틸 · 주철 모재도 동일하게 Ø '+d.steel+' mm 권장':'스틸 · 주철 모재 권장 : Ø '+d.steel+' mm'}</div></div>`;
