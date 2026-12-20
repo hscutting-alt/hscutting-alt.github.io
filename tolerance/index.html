@@ -89,7 +89,7 @@ footer{max-width:620px;margin:0 auto;padding:4px 4px 24px;color:var(--muted);fon
 </head>
 <body>
 <header>
- <div class="brand"><img class="logo" src="logo-machining.gif" alt="류테크 머시닝 센터" style="padding:0;object-fit:cover;border:1.5px solid #0e4a7c;"><div><h1>류테크 현장 계산기<span class="ver">V5.6</span></h1><p class="sub">ISO 286 공차 계산 · M / 헬리코일 / PT / PF / NPT 탭 규격</p></div></div>
+ <div class="brand"><img class="logo" src="logo-machining.gif" alt="류테크 머시닝 센터" style="padding:0;object-fit:cover;border:1.5px solid #0e4a7c;"><div><h1>류테크 현장 계산기<span class="ver">V5.7</span></h1><p class="sub">ISO 286 공차 계산 · M / 헬리코일 / PT / PF / NPT 탭 규격</p></div></div>
  <div class="folder-tabs" role="tablist">
   <button type="button" class="folder-tab active" data-tab="tolTab" role="tab" aria-selected="true"><img src="icon-caliper.png" alt="" style="width:30px;height:30px;object-fit:contain;flex:none;">공차 계산기</button>
   <button type="button" class="folder-tab" data-tab="tapTab" role="tab" aria-selected="false"><img src="icon-tap.png" alt="" style="width:30px;height:30px;object-fit:contain;flex:none;">탭 규격</button>
@@ -460,6 +460,15 @@ const helicoilList=[
  {name:'M20', bolt:'M20 × 2.5', p:2.5, al:'20.75', steel:'20.75', od:'23.25', d1:'20.54 ~ 21.14', l1d:'20.0', l15d:'30.0', l2d:'40.0', depth:'32.5 mm'}
 ];
 
+const coarsePitchByName={};
+metricCoarse.forEach(m=>{coarsePitchByName[m.name]=m.p;});
+metricSpecial.forEach(m=>{if(!m.name.includes('×')) coarsePitchByName[m.name]=m.p;});
+function helicoilThreadLabel(d){
+ const nominal=d.name.split('×')[0];
+ const cp=coarsePitchByName[nominal];
+ return (cp!==undefined && d.p<cp) ? '가는나사' : '보통나사';
+}
+
 let tapType=null, metricMode='coarse', tapIndex=null;
 
 function renderTapSizes(){
@@ -471,7 +480,7 @@ function renderTapSizes(){
  if(!tapType){
   box.innerHTML='';
   title.textContent='2. 호칭 규격 선택';
-  hint.textContent='먼저 1번에서 나사 종류(M / PT / PF / NPT)를 선택하세요.';
+  hint.textContent='먼저 1번에서 나사 종류(M / PT / PF / NPT / 헬리코일)를 선택하세요.';
   return;
  }
  let list=[];
@@ -535,7 +544,7 @@ function showTapResult(){
  }else if(tapType==='helicoil'){
   const d=helicoilList[tapIndex];
   tag.textContent='와이어 인서트 나사 (헬리코일)';
-  sym.textContent=`${d.bolt} (가는나사 헬리코일 탭)`;
+  sym.textContent=`${d.bolt} (${helicoilThreadLabel(d)} 헬리코일 탭)`;
   const isSame=(d.al===d.steel);
   hi.innerHTML=`
    <div class="tap-box single"><div class="tap-box-label">권장 기초홀 드릴 (알루미늄 모재 기준)</div><div class="tap-box-val">Ø ${d.al} mm</div><div style="font-size:14px;color:#334155;margin-top:6px;line-height:1.4;font-weight:700;">${isSame?'스틸 · 주철 모재도 동일하게 Ø '+d.steel+' mm 권장':'스틸 · 주철 모재 권장 : Ø '+d.steel+' mm'}</div></div>`;
