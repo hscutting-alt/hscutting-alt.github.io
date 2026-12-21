@@ -89,7 +89,7 @@ footer{max-width:620px;margin:0 auto;padding:4px 4px 24px;color:var(--muted);fon
 </head>
 <body>
 <header>
- <div class="brand"><img class="logo" src="logo-machining.gif" alt="류테크 머시닝 센터" style="padding:0;object-fit:cover;border:1.5px solid #0e4a7c;"><div><h1>류테크 현장 계산기<span class="ver">V5.7</span></h1><p class="sub">ISO 286 공차 계산 · M / 헬리코일 / PT / PF / NPT 탭 규격</p></div></div>
+ <div class="brand"><img class="logo" src="logo-machining.gif" alt="류테크 머시닝 센터" style="padding:0;object-fit:cover;border:1.5px solid #0e4a7c;"><div><h1>류테크 현장 계산기<span class="ver">V5.8</span></h1><p class="sub">ISO 286 공차 계산 · M / 헬리코일 / PT / PF / NPT 탭 규격</p></div></div>
  <div class="folder-tabs" role="tablist">
   <button type="button" class="folder-tab active" data-tab="tolTab" role="tab" aria-selected="true"><img src="icon-caliper.png" alt="" style="width:30px;height:30px;object-fit:contain;flex:none;">공차 계산기</button>
   <button type="button" class="folder-tab" data-tab="tapTab" role="tab" aria-selected="false"><img src="icon-tap.png" alt="" style="width:30px;height:30px;object-fit:contain;flex:none;">탭 규격</button>
@@ -335,7 +335,7 @@ function tryAutoCalculate(){
 const metricCoarse=[
  {name:'M1', p:0.25, cut:0.75, d1:'0.73 ~ 0.78', tol:'5H'},
  {name:'M1.2', p:0.25, cut:0.95, d1:'0.93 ~ 0.98', tol:'5H'},
- {name:'M1.4', p:0.3, cut:1.1, d1:'1.08 ~ 1.16'},
+ {name:'M1.4', p:0.3, cut:1.1, d1:'1.08 ~ 1.14', tol:'5H'},
  {name:'M1.6', p:0.35, cut:1.25, d1:'1.23 ~ 1.32'},
  {name:'M2', p:0.4, cut:1.6, d1:'1.57 ~ 1.67'},
  {name:'M2.5', p:0.45, cut:2.05, d1:'2.02 ~ 2.13'},
