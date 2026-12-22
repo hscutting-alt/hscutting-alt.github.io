@@ -63,15 +63,30 @@ h1{font-size:18px;margin:6px 0}
 /* ===== 소품(도트 캔버스) ===== */
 .prop{position:absolute;display:block;image-rendering:pixelated;image-rendering:crisp-edges;pointer-events:none}
 /* ===== 캐릭터 ===== */
-.ch{position:absolute;width:15%;text-align:center;transition:left 3.2s ease-in-out,top 3.2s ease-in-out;z-index:2}
+.ch{position:absolute;width:15%;display:flex;flex-direction:column;align-items:center;text-align:center;transition:left 3.2s ease-in-out,top 3.2s ease-in-out;z-index:2}
 .noanim .ch{transition:none}
 .ch .face{width:48px;height:48px;margin:auto;line-height:0}
 .ch .face canvas{width:48px;height:48px;image-rendering:pixelated;image-rendering:crisp-edges}
 .ch .nm{font-size:11px;font-weight:700;line-height:14px;margin-top:2px;font-family:"Courier New",monospace;color:#fff;white-space:nowrap;text-shadow:1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000}
-.ch .bubble{display:block;width:max-content;max-width:130px;font-size:10px;font-family:"Courier New",monospace;background:#111;color:#fff;border:2px solid #fff;border-radius:0;padding:1px 5px;margin:0 auto 3px;height:16px;line-height:10px;white-space:nowrap;visibility:hidden}
+.ch .bubble{display:flex;align-items:center;justify-content:center;gap:3px;width:max-content;max-width:170px;font-size:10px;font-family:"Courier New",monospace;background:#111;color:#fff;border:2px solid #fff;border-radius:0;padding:1px 5px;margin:0 0 3px;height:16px;line-height:10px;white-space:nowrap;visibility:hidden}
 .ch .bubble.show{visibility:visible}
+.ch .bubble .btxt{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ch .bubble .badge{display:none;flex:none;font-size:9px;font-weight:700;line-height:10px;padding:0 3px;background:#fde047;color:#1b1b2f;white-space:nowrap}
+.ch .bubble.has-badge .badge{display:block}
+.ch .bubble.idle{background:#eef2f7;color:#475569;border-color:#94a3b8;font-weight:400}
 .ch.walk .face{animation:hop .5s infinite alternate}
 @keyframes hop{to{transform:translateY(-5px)}}
+/* ===== 상단 벽 류테크 네온 간판 ===== */
+#neon{position:absolute;left:30%;top:2px;transform:translateX(-50%);z-index:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:1px 4px;background:rgba(20,22,44,.94);border:1px solid #0b0c1c;box-shadow:0 1px 0 rgba(255,255,255,.10) inset;pointer-events:none;line-height:1;white-space:nowrap;font-family:"Courier New",monospace}
+#neon .dots{display:flex;gap:3px;height:4px;align-items:center}
+#neon .dots i{display:block;width:3px;height:3px;border-radius:50%}
+#neon .dots i:nth-child(1){background:#ff7ad9;box-shadow:0 0 3px #ff7ad9,0 0 5px rgba(255,122,217,.55)}
+#neon .dots i:nth-child(2){background:#ffd166;box-shadow:0 0 3px #ffd166,0 0 5px rgba(255,209,102,.55)}
+#neon .dots i:nth-child(3){background:#5be7ff;box-shadow:0 0 3px #5be7ff,0 0 5px rgba(91,231,255,.55)}
+#neon .txt{display:block;font-size:8px;font-weight:700;letter-spacing:.5px;line-height:9px}
+#neon .c1{color:#ffc2ef;text-shadow:0 0 2px #ff7ad9,0 0 4px rgba(255,122,217,.85)}
+#neon .c2{color:#ffeab0;text-shadow:0 0 2px #ffd166,0 0 4px rgba(255,209,102,.8)}
+#neon .c3{color:#bff6ff;text-shadow:0 0 2px #5be7ff,0 0 4px rgba(91,231,255,.85)}
 #btns{display:flex;gap:6px;margin:8px 0}
 #btns button{flex:1;padding:10px 4px;border:0;border-radius:10px;background:#2563eb;color:#fff;font-size:13px;font-weight:700}
 #btns button.b2{background:#7c3aed}#btns button.b3{background:#059669}
@@ -96,6 +111,7 @@ th{background:#f1f5f9}
   <div class="apron"><span class="lbl">회의 테이블</span></div>
  </div>
  <div id="cab" role="img" aria-label="서류함 책꽂이"><canvas width="30" height="28"></canvas><div class="cab-lbl">서류함</div></div>
+ <div id="neon" role="img" aria-label="류테크 네온 간판"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="txt" aria-hidden="true"><span class="c1">류</span><span class="c2">테</span><span class="c3">크</span></span></div>
 </div>
 <div id="btns"><button id="b1">회의 소집</button><button class="b2" id="b2">뉴스 검수</button><button class="b3" id="b3">휴식</button></div>
 <table id="sch"><tr><th>시각</th><th>담당</th><th>내용</th></tr></table>
@@ -120,6 +136,7 @@ var SCH=[
 var STATUS_URL='https://ryutech-office-status.hscutting.workers.dev/status'; // Cloudflare Workers 실시간 상태 URL
 var POLL_MS=10000; // 실시간 상태 확인 주기(10초)
 var DUR=20; // 시간표 일정이 화면에 표시되는 길이(분)
+var J_NEWS=[[4*60+30,4*60+45],[19*60,19*60+15]]; // 주임 '뉴스 작성 중' 말풍선 시간대(분): 04:30~04:45, 19:00~19:15
 // ===== 아래는 건드리지 않아도 됩니다 =====
 var TABLE_TOP=42; // 회의 테이블 윗변(%) — CSS #table top과 같은 값
 var WORK_L=[68,83]; // 서류함(책꽂이) 앞 작업 자리: 비서실장, 대리 (왼쪽 %)
@@ -127,7 +144,9 @@ var SEAT_L=[7,78]; // 회의 테이블 옆 회의 자리: 비서실장(왼쪽), 
 var BOTTOM_ROW_TOP=80; // 아랫줄 책상 윗변(%)
 var TOP_ROW_MIN=14; // 윗줄 책상 최소 윗변(%) — 말풍선이 위로 잘리지 않는 선에서 최대한 위로
 var BUBBLE_PAD=6; // 말풍선과 #office 윗변 사이 최소 여백(px)
+var BUBBLE_H=16; // 말풍선 높이(px) — CSS .ch .bubble height와 같은 값
 var topRowTopPct=20; // layout()이 계산
+var seatTopPct=TABLE_TOP-1; // layout()이 계산: 회의 자리 캐릭터 윗변(%) — 말풍선이 회의 테이블 위로 겹치지 않는 높이
 var cabBottomPx=0; // layout()이 계산(서류함 아래 끝, px)
 // ===== 도트 캐릭터 (16x16, 가로 16칸 문자열로 그린 그림) =====
 // 글자: h=머리/모자 s=피부 e=눈 b=옷 a=옷 포인트 l=바지 k=신발 g=안경 y=금색 c=보석 w=종이 p=노트북 .=투명
@@ -258,12 +277,17 @@ function deskPos(c){
  return [c.desk.l+3.5,'calc('+deskBottom+'% - '+(CHAR_BLOCK_H+DESK_LABEL_H+NAME_GAP)+'px)'];
 }
 function workPos(k){return [WORK_L[k],cabBottomPx+'px'];}
-function seatPos(k){return [SEAT_L[k],TABLE_TOP-1];}
+function seatPos(k){return [SEAT_L[k],seatTopPct];}
 function layout(){
  var H=off.clientHeight;if(!H)return;
- // 윗줄 책상: 말풍선이 보여도 #office 위로 잘리지 않도록 필요한 만큼만 내려서 배치
+ // 회의 자리: 말풍선 아랫변이 테이블 윗변보다 1px 위에 오도록 자리 높이를 잡는다(넓은 글자 말풍선도 테이블과 안 겹침)
+ var tablePx=TABLE_TOP/100*H;
+ seatTopPct=(tablePx-BUBBLE_H-1)/H*100;
+ // 윗줄 책상: 말풍선이 보여도 #office 위로 잘리지 않고, 회의 자리 말풍선과도 안 겹치는 선에서 최대한 위로
+ var maxDeskBottomPx=seatTopPct/100*H-1;
+ var maxTopPct=maxDeskBottomPx/H*100-DESK_H;
  var need=(CHAR_BLOCK_H+DESK_LABEL_H+NAME_GAP+BUBBLE_PAD)/H*100-DESK_H;
- topRowTopPct=Math.max(TOP_ROW_MIN,Math.ceil(need*100)/100);
+ topRowTopPct=Math.max(TOP_ROW_MIN,Math.min(Math.max(TOP_ROW_MIN,Math.ceil(need*100)/100),maxTopPct));
  CH.forEach(function(c){
   var el=deskEl[c.id];if(!el)return;
   el.style.top=deskTopPct(c)+'%';
@@ -279,27 +303,117 @@ CH.forEach(function(c){
  if(c.id==='J'){d.appendChild(makeProp(MON_ROWS,MON_PAL,'p-mon glow'));}
  off.appendChild(d);deskEl[c.id]=d;
  var e=document.createElement('div');e.className='ch';e.id='ch'+c.id;
- e.innerHTML='<div class="bubble"> </div><div class="face"><canvas width="16" height="16"></canvas></div><div class="nm">'+c.nm+'</div>';
+ e.innerHTML='<div class="bubble"><span class="btxt"></span><span class="badge"></span></div><div class="face"><canvas width="16" height="16"></canvas></div><div class="nm">'+c.nm+'</div>';
+ e.addEventListener('transitionend',function(ev){if(ev.target!==e)return;clampBubble(e);fitNeon();});
  off.appendChild(e);drawSprite(c,0);
 });
 layout();
 CH.forEach(function(c){place(c,deskPos(c),'');});
-function place(c,pos,say){
+// ===== v4 말풍선: 업무 문구(msg) · 경과 시간 배지 · 휴식/외근 중 =====
+function fmtElapsed(ms){
+ if(!(ms>0))ms=0;
+ var m=Math.floor(ms/60000);
+ if(m<1)return '<1분';
+ if(m<60)return m+'분';
+ var h=Math.floor(m/60),mm=m%60;
+ return h+'시간 '+mm+'분';
+}
+function jNews(nowMin){
+ for(var i=0;i<J_NEWS.length;i++){if(nowMin>=J_NEWS[i][0]&&nowMin<J_NEWS[i][1])return true;}
+ return false;
+}
+function bubbleFor(id,v,nowMin){
+ if(id==='J')return jNews(nowMin)?{txt:'뉴스 작성 중',idle:false}:{txt:'외근 중',idle:true};
+ if(!v||(v.state!=='작업 중'&&v.state!=='회의 중'))return {txt:'휴식',idle:true};
+ var txt=(typeof v.msg==='string')?v.msg.trim():'';
+ if(!txt)txt=v.state;
+ var badge=(typeof v.since==='number'&&isFinite(v.since))?fmtElapsed(Date.now()-v.since):'';
+ return {txt:txt,badge:badge,idle:false};
+}
+function clampBubble(e){
+ var b=e.querySelector('.bubble');if(!b)return;
+ b.style.transform='';b.style.maxWidth='';
+ var W=off.clientWidth;if(!W||!b.classList.contains('show'))return;
+ var pct=parseFloat(e.style.left);if(isNaN(pct))return;
+ var pad=3,center=(pct+7.5)/100*W;
+ var oR=off.getBoundingClientRect(),ox=oR.left+off.clientLeft,oy=oR.top+off.clientTop;
+ var br=b.getBoundingClientRect(),top=br.top-oy,bot=br.bottom-oy;
+ var leftLim=pad,rightLim=W-pad;
+ // 세로로 겹치는 책상·테이블·서류함은 장애물: 말풍선이 그 위에 걸치지 않도록 좌우 한계를 잡는다
+ var obs=document.querySelectorAll('#office .desk, #office #table, #office #cab');
+ for(var i=0;i<obs.length;i++){
+  var r=obs[i].getBoundingClientRect();
+  var t=r.top-oy,bt=r.bottom-oy;
+  if(bt<=top+0.5||t>=bot-0.5)continue;
+  var l=r.left-ox,rr=r.right-ox;
+  if(rr<=center){if(rr+2>leftLim)leftLim=rr+2;}
+  else if(l>=center){if(l-2<rightLim)rightLim=l-2;}
+ }
+ var bw=b.offsetWidth;
+ if(leftLim+bw>rightLim&&rightLim-leftLim>=40){
+  b.style.maxWidth=Math.floor(rightLim-leftLim)+'px';
+  bw=b.offsetWidth;
+ }
+ var L0=center-bw/2,L=L0;
+ if(leftLim+bw<=rightLim){if(L<leftLim)L=leftLim;if(L+bw>rightLim)L=rightLim-bw;}
+ if(L<pad)L=pad;
+ if(L+bw>W-pad)L=W-pad-bw;
+ var dx=L-L0;
+ b.style.transform=dx?('translateX('+dx.toFixed(2)+'px)'):'';
+}
+function fitNeon(){
+ var n=document.getElementById('neon');if(!n)return;
+ var W=off.clientWidth;if(!W)return;
+ n.style.transform='translateX(-50%)';
+ var oR=off.getBoundingClientRect(),ox=oR.left+off.clientLeft,oy=oR.top+off.clientTop;
+ var nR=n.getBoundingClientRect();
+ var bandTop=nR.top-oy,bandBot=bandTop+n.offsetHeight;
+ var cx=(nR.left+nR.right)/2-ox,nw=nR.width;
+ var leftLim=0,rightLim=W;
+ var obs=document.querySelectorAll('#office .ch .bubble.show, #office .ch .face, #office .desk, #office #cab');
+ for(var i=0;i<obs.length;i++){
+  var r=obs[i].getBoundingClientRect();
+  var l=r.left-ox,rr=r.right-ox,t=r.top-oy,b=r.bottom-oy;
+  if(b<=bandTop||t>=bandBot)continue;
+  if(rr<=cx+0.5){if(rr>leftLim)leftLim=rr;}
+  else if(l>=cx-0.5){if(l<rightLim)rightLim=l;}
+  else{rightLim=cx;}
+ }
+ var avail=Math.max(0,Math.min(cx-leftLim,rightLim-cx)-3),half=nw/2,s=1;
+ if(avail<half)s=Math.max(.55,avail/half);
+ if(s<1)n.style.transform='translateX(-50%) scale('+s.toFixed(3)+')';
+}
+function place(c,pos,bubble){
  var e=document.getElementById('ch'+c.id);
  var L=pos[0]+'%',T=(typeof pos[1]==='string')?pos[1]:pos[1]+'%';
  var key=L+'|'+T;
  var moved=(e.dataset.pos!==key);
  e.style.left=L;e.style.top=T;e.dataset.pos=key;
  var b=e.querySelector('.bubble');
- b.textContent=say||'';
- b.classList.toggle('show',!!say);
+ var txt='',badge='',idle=false;
+ if(typeof bubble==='string')txt=bubble;
+ else if(bubble&&typeof bubble==='object'){txt=bubble.txt||'';badge=bubble.badge||'';idle=!!bubble.idle;}
+ b.querySelector('.btxt').textContent=txt;
+ b.querySelector('.badge').textContent=badge||'';
+ b.title=txt;
+ b.classList.toggle('has-badge',!!(txt&&badge));
+ b.classList.toggle('idle',!!(txt&&idle));
+ b.classList.toggle('show',!!txt);
+ clampBubble(e);
  if(moved){
   e.classList.add('walk');
   clearTimeout(e._walkT);
   e._walkT=setTimeout(function(){e.classList.remove('walk')},WALK_MS);
  }
+ fitNeon();
 }
-function home(){CH.forEach(function(c){place(c,deskPos(c),'')});}
+function home(){
+ var t=seoul(),nowMin=t[0]*60+t[1];
+ CH.forEach(function(c){
+  if(c.id==='R'){place(c,deskPos(c),null);return;}
+  place(c,deskPos(c),bubbleFor(c.id,null,nowMin));
+ });
+}
 var manual=null,timer=null;
 function seoul(){
  var f=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',hour12:false});
@@ -313,19 +427,17 @@ function active(){
 }
 var NAME={S:'비서실장',D:'대리',J:'주임'};
 function render(){
- var t=seoul();
+ var t=seoul(),nowMin=t[0]*60+t[1];
  document.getElementById('clock').textContent='서울 '+('0'+t[0]).slice(-2)+':'+('0'+t[1]).slice(-2)+(manual?' · 버튼 시연 중':'');
  if(manual)return;
  home();
  if(STATUS_URL){
   ['S','D'].forEach(function(id,k){
-   var c=CH.filter(function(x){return x.id===id})[0],v=live[NAME[id]];
-   if(v&&v.state==='작업 중')place(c,workPos(k),'작업 중');
-   else if(v&&v.state==='회의 중')place(c,seatPos(k),'회의 중');
-  });
-  active().forEach(function(s){
-   if(s.who!=='J')return;
-   var c=CH.filter(function(x){return x.id==='J'})[0];place(c,deskPos(c),s.say);
+   var c=CH.filter(function(x){return x.id===id})[0],v=live[NAME[id]]||{};
+   var b=bubbleFor(id,v,nowMin);
+   if(v.state==='작업 중')place(c,workPos(k),b);
+   else if(v.state==='회의 중')place(c,seatPos(k),b);
+   else place(c,deskPos(c),b);
   });
   return;
  }
@@ -360,7 +472,10 @@ document.getElementById('b2').onclick=function(){demo(function(){
  document.getElementById('clock').textContent='뉴스 검수 시연 중';
 });};
 document.getElementById('b3').onclick=function(){demo(function(){
- CH.forEach(function(c){place(c,deskPos(c),c.id==='J'?'':'휴식 ☕');});
+ CH.forEach(function(c){
+  if(c.id==='J'){place(c,deskPos(c),{txt:'외근 중',idle:true});return;}
+  place(c,deskPos(c),{txt:'휴식',idle:true});
+ });
  document.getElementById('clock').textContent='휴식 시연 중';
 },6000);};
 var tb=document.getElementById('sch');
