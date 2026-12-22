@@ -15,7 +15,8 @@ h1{font-size:18px;margin:6px 0}
 .ch{position:absolute;width:15%;text-align:center;transition:left 1.6s ease,top 1.6s ease;z-index:2}
 .ch .face{font-size:30px;line-height:1;background:#fff;border:2px solid #94a3b8;border-radius:50%;width:46px;height:46px;margin:auto;display:flex;align-items:center;justify-content:center}
 .ch .nm{font-size:11px;font-weight:700;margin-top:2px}
-.ch .bubble{font-size:10px;background:#111827;color:#fff;border-radius:8px;padding:2px 6px;margin-bottom:3px;min-height:16px;white-space:nowrap}
+.ch .bubble{font-size:10px;background:#111827;color:#fff;border-radius:8px;padding:2px 6px;margin-bottom:3px;min-height:16px;white-space:nowrap;visibility:hidden}
+.ch .bubble.show{visibility:visible}
 .ch.walk .face{animation:hop .5s infinite alternate}
 @keyframes hop{to{transform:translateY(-5px)}}
 #btns{display:flex;gap:6px;margin:8px 0}
@@ -56,7 +57,7 @@ var SCH=[
 var STATUS_URL='https://ryutech-office-status.hscutting.workers.dev/status'; // Cloudflare Workers 실시간 상태 URL
 var DUR=20; // 시간표 일정이 화면에 표시되는 길이(분)
 // ===== 아래는 건드리지 않아도 됩니다 =====
-var P={table:[[16,42],[69,42],[30,62],[55,62]],cab:[[66,26],[82,26]]};
+var P={table:[[16,42],[69,42],[30,62],[55,62]],cab:[[68,20],[83,20]]};
 var off=document.getElementById('office');
 CH.forEach(function(c){
  var d=document.createElement('div');d.className='desk';
@@ -69,7 +70,9 @@ function place(c,pos,say){
  var e=document.getElementById('ch'+c.id);
  var moved=(e.style.left!==pos[0]+'%'||e.style.top!==pos[1]+'%');
  e.style.left=pos[0]+'%';e.style.top=pos[1]+'%';
- e.querySelector('.bubble').textContent=say||' ';
+ var b=e.querySelector('.bubble');
+ b.textContent=say||'';
+ b.classList.toggle('show',!!say);
  if(moved){e.classList.add('walk');setTimeout(function(){e.classList.remove('walk')},1700);}
 }
 function home(){CH.forEach(function(c){place(c,c.desk,'')});}
