@@ -30,16 +30,45 @@ h1{font-size:18px;margin:6px 0}
 #refresh.flash{animation:flash .55s ease}
 @keyframes flash{0%{background:#1e3a8a;color:#fff;border-color:#1e3a8a;transform:scale(.94)}100%{background:#eef2ff;color:#1e3a8a;border-color:#c7d2fe;transform:scale(1)}}
 #office{position:relative;width:100%;aspect-ratio:1/1.05;background-color:#d9c7a3;background-image:linear-gradient(45deg,#cdb98f 25%,transparent 25%,transparent 75%,#cdb98f 75%),linear-gradient(45deg,#cdb98f 25%,transparent 25%,transparent 75%,#cdb98f 75%);background-size:32px 32px;background-position:0 0,16px 16px;border:4px solid #1b1b2f;border-radius:0;overflow:hidden}
-.zone{position:absolute;border:3px solid #1b1b2f;border-radius:0;font-family:"Courier New",monospace;font-size:11px;color:#64748b;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px;background:#f8fafc}
-#table{left:30%;top:38%;width:40%;height:20%;background:#b45309;border-color:#1b1b2f;color:#fde68a}
-#cab{left:72%;top:4%;width:24%;height:18%;background:#64748b;border-color:#1b1b2f;color:#e2e8f0}
-.desk{position:absolute;width:22%;height:15%;background:#94a3b8;border:3px solid #1b1b2f;border-radius:0;font-family:"Courier New",monospace;font-size:10px;line-height:1;text-align:center;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px;color:#334155;white-space:nowrap}
-@media (max-width:350px){.desk{font-size:9px}}
+/* ===== 2.5D 아케이드 가구(공통): 앞다리 2개 + 바닥 그림자 ===== */
+.legs{position:absolute;left:0;right:0;bottom:-9px;height:9px;pointer-events:none}
+.legs i{position:absolute;bottom:0;width:15%;height:100%;background:#475569;border:3px solid #1b1b2f;border-top:0}
+.legs i.l{left:11%}
+.legs i.r{right:11%}
+.shadow{position:absolute;left:4%;right:4%;bottom:-13px;height:4px;background:rgba(27,27,47,.30);pointer-events:none}
+/* ===== 회의 테이블(2.5D) ===== */
+#table{position:absolute;left:30%;top:42%;width:37%;height:20%;border:3px solid #1b1b2f;border-radius:0;background:#e58a2c;background-image:linear-gradient(#f7b45c 0,#f7b45c 4px,transparent 4px);font-family:"Courier New",monospace}
+#table .legs i{background:#7a4318}
+#table .apron{position:absolute;left:0;right:0;bottom:0;height:34%;min-height:19px;background:#9a3412;border-top:3px solid #1b1b2f;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px}
+#table .lbl{font-size:11px;line-height:11px;font-weight:700;color:#fde68a;white-space:nowrap}
+#table .p-papers{left:8px;top:8px}
+#table .p-cups{right:8px;top:10px}
+/* ===== 책상(2.5D) ===== */
+.desk{position:absolute;width:22%;height:15%;border:3px solid #1b1b2f;border-radius:0;background:#dbe4ee;background-image:linear-gradient(#f8fafc 0,#f8fafc 4px,transparent 4px);font-family:"Courier New",monospace}
+.desk .apron{position:absolute;left:0;right:0;bottom:0;height:34%;min-height:17px;background:#5b6b83;border-top:3px solid #1b1b2f;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px}
+.desk .lbl{font-size:10px;line-height:10px;color:#f1f5f9;white-space:nowrap}
+@media (max-width:350px){.desk .lbl{font-size:9px}}
+.desk .p-cup{left:2px;top:-14px}
+.desk .p-plate{right:2px;top:-9px}
+.desk .p-mon{left:3px;top:-18px}
+.desk .p-mon.glow{filter:drop-shadow(0 0 3px rgba(103,232,249,.85))}
+/* ===== 책꽂이(서류함) ===== */
+#cab{position:absolute;left:71%;top:2.5%;width:23%;pointer-events:none}
+#cab canvas{display:block;width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges}
+#cab .cab-lbl{margin-top:1px;text-align:center;font-family:"Courier New",monospace;font-size:11px;line-height:14px;font-weight:700;color:#fff;white-space:nowrap;text-shadow:1px 1px 0 #1b1b2f,-1px 1px 0 #1b1b2f,1px -1px 0 #1b1b2f,-1px -1px 0 #1b1b2f}
+/* ===== 도트 화분 ===== */
+#plant{position:absolute;left:31%;top:66%;width:32px;height:32px;line-height:0;pointer-events:none;filter:drop-shadow(2px 3px 0 rgba(27,27,47,.28))}
+#plant canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+@media (min-width:460px){#plant{width:48px;height:48px}}
+/* ===== 소품(도트 캔버스) ===== */
+.prop{position:absolute;display:block;image-rendering:pixelated;image-rendering:crisp-edges;pointer-events:none}
+/* ===== 캐릭터 ===== */
 .ch{position:absolute;width:15%;text-align:center;transition:left 3.2s ease-in-out,top 3.2s ease-in-out;z-index:2}
+.noanim .ch{transition:none}
 .ch .face{width:48px;height:48px;margin:auto;line-height:0}
 .ch .face canvas{width:48px;height:48px;image-rendering:pixelated;image-rendering:crisp-edges}
 .ch .nm{font-size:11px;font-weight:700;line-height:14px;margin-top:2px;font-family:"Courier New",monospace;color:#fff;white-space:nowrap;text-shadow:1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000}
-.ch .bubble{font-size:10px;font-family:"Courier New",monospace;background:#111;color:#fff;border:2px solid #fff;border-radius:0;padding:1px 5px;margin-bottom:3px;height:16px;line-height:10px;white-space:nowrap;visibility:hidden}
+.ch .bubble{display:block;width:max-content;max-width:130px;font-size:10px;font-family:"Courier New",monospace;background:#111;color:#fff;border:2px solid #fff;border-radius:0;padding:1px 5px;margin:0 auto 3px;height:16px;line-height:10px;white-space:nowrap;visibility:hidden}
 .ch .bubble.show{visibility:visible}
 .ch.walk .face{animation:hop .5s infinite alternate}
 @keyframes hop{to{transform:translateY(-5px)}}
@@ -61,19 +90,23 @@ th{background:#f1f5f9}
  </div>
 </div>
 <div id="office">
- <div class="zone" id="table">회의 테이블</div>
- <div class="zone" id="cab">서류함(드라이브)</div>
+ <div id="table">
+  <div class="legs"><i class="l"></i><i class="r"></i></div>
+  <div class="shadow"></div>
+  <div class="apron"><span class="lbl">회의 테이블</span></div>
+ </div>
+ <div id="cab" role="img" aria-label="서류함 책꽂이"><canvas width="30" height="28"></canvas><div class="cab-lbl">서류함</div></div>
 </div>
 <div id="btns"><button id="b1">회의 소집</button><button class="b2" id="b2">뉴스 검수</button><button class="b3" id="b3">휴식</button></div>
 <table id="sch"><tr><th>시각</th><th>담당</th><th>내용</th></tr></table>
 <script>
 // ===== 설정(여기만 고치면 됩니다) =====
-// 캐릭터: 이름, 이모지, 자리(책상) 위치(% 단위 left/top)
+// 캐릭터: 이름, 이모지, 자리(책상) 위치(왼쪽 %, 줄: top=윗줄 / bot=아랫줄)
 var CH=[
- {id:'R',nm:'대표 R',em:'👑',desk:[6,12]},
- {id:'S',nm:'비서실장',em:'📋',desk:[6,74]},
- {id:'D',nm:'대리',em:'🧑‍💼',desk:[72,74]},
- {id:'J',nm:'주임',em:'💎',desk:[39,12]}  // 주임은 항상 책상에 고정
+ {id:'R',nm:'대표 R',em:'👑',desk:{l:6,row:'top'}},
+ {id:'S',nm:'비서실장',em:'📋',desk:{l:6,row:'bot'}},
+ {id:'D',nm:'대리',em:'🧑‍💼',desk:{l:72,row:'bot'}},
+ {id:'J',nm:'주임',em:'💎',desk:{l:39,row:'top'}}  // 주임은 항상 책상에 고정
 ];
 // 시간표(서울 시각, 24시간): 시, 분, 담당, 내용, 어디로(desk/table/cab), 말풍선
 var SCH=[
@@ -88,7 +121,14 @@ var STATUS_URL='https://ryutech-office-status.hscutting.workers.dev/status'; // 
 var POLL_MS=10000; // 실시간 상태 확인 주기(10초)
 var DUR=20; // 시간표 일정이 화면에 표시되는 길이(분)
 // ===== 아래는 건드리지 않아도 됩니다 =====
-var P={table:[[16,42],[69,42],[30,62],[55,62]],cab:[[68,20],[83,20]]};
+var TABLE_TOP=42; // 회의 테이블 윗변(%) — CSS #table top과 같은 값
+var WORK_L=[68,83]; // 서류함(책꽂이) 앞 작업 자리: 비서실장, 대리 (왼쪽 %)
+var SEAT_L=[7,78]; // 회의 테이블 옆 회의 자리: 비서실장(왼쪽), 대리(오른쪽) (왼쪽 %)
+var BOTTOM_ROW_TOP=80; // 아랫줄 책상 윗변(%)
+var TOP_ROW_MIN=14; // 윗줄 책상 최소 윗변(%) — 말풍선이 위로 잘리지 않는 선에서 최대한 위로
+var BUBBLE_PAD=6; // 말풍선과 #office 윗변 사이 최소 여백(px)
+var topRowTopPct=20; // layout()이 계산
+var cabBottomPx=0; // layout()이 계산(서류함 아래 끝, px)
 // ===== 도트 캐릭터 (16x16, 가로 16칸 문자열로 그린 그림) =====
 // 글자: h=머리/모자 s=피부 e=눈 b=옷 a=옷 포인트 l=바지 k=신발 g=안경 y=금색 c=보석 w=종이 p=노트북 .=투명
 var BASE=['................','....hhhhhhhh....','....hhhhhhhh....','....hssssssh....','....sesssses....','....ssssssss....','.....ssssss.....','...bbbbbbbbbb...','..sbbbbbbbbbbs..','..sbbbaabbbbbs..','...bbbbbbbbbb...','....bbbbbbbb....'];
@@ -112,12 +152,98 @@ function drawSprite(c,frame){
   else if(on(r-1,q)||on(r+1,q)||on(r,q-1)||on(r,q+1)){x.fillStyle='#1b1b2f';x.fillRect(q,r,1,1);}
  }
 }
+// ===== 도트 그림(픽셀 문자열 → 캔버스, 빈 칸 자동 검은 외곽선) =====
+function drawPix(cv,rows,pal){
+ var h=rows.length,w=rows[0].length;
+ cv.width=w;cv.height=h;
+ var x=cv.getContext('2d');
+ function on(r,q){return r>=0&&r<h&&q>=0&&q<w&&rows[r].charAt(q)!=='.';}
+ for(var r=0;r<h;r++)for(var q=0;q<w;q++){
+  var ch=rows[r].charAt(q);
+  if(ch!=='.'){x.fillStyle=pal[ch]||'#f0f';x.fillRect(q,r,1,1);}
+  else if(on(r-1,q)||on(r+1,q)||on(r,q-1)||on(r,q+1)){x.fillStyle='#1b1b2f';x.fillRect(q,r,1,1);}
+ }
+}
+function makeProp(rows,pal,cls,scale){
+ var cv=document.createElement('canvas');cv.className='prop '+cls;
+ drawPix(cv,rows,pal);
+ cv.style.width=(rows[0].length*(scale||2))+'px';
+ cv.style.height=(rows.length*(scale||2))+'px';
+ return cv;
+}
+// ===== 도트 화분 (16x16) =====
+var PLANT=['................','.....gG..Gg.....','...gGGGggGGGg...','..gGGGGGGGGGGg..','.gGGGhGGGGhGGGg.','.GGGGGGggGGGGGG.','..gGGGGGGGGGGg..','..gGGGGGGGGGGg..','...ggGGGGGGgg...','.....rrrrrr.....','....rRRRRRRr....','....rRRRRRRr....','....rRRRRRRr....','....RRRRRRRR....','.....RRRRRR.....','......rrrr......'];
+var PLANT_PAL={g:'#16a34a',G:'#4ade80',h:'#166534',r:'#7c2d12',R:'#c2410c'};
+// ===== 도트 책꽂이(서류함) 30x28 =====
+function drawBookcase(cv){
+ var W=30,H=28;cv.width=W;cv.height=H;
+ var x=cv.getContext('2d');
+ function R(px,py,w,h,c){x.fillStyle=c;x.fillRect(px,py,w,h);}
+ // 바닥 그림자 → 앞다리 2개
+ R(0,26,30,2,'rgba(27,27,47,0.30)');
+ R(2,24,4,3,'#7a4a21');R(24,24,4,3,'#7a4a21');
+ R(2,24,1,3,'#5c3617');R(5,24,1,3,'#5c3617');R(24,24,1,3,'#5c3617');R(27,24,1,3,'#5c3617');
+ // 나무 몸체 + 밝은 상판(2.5D)
+ R(1,1,28,23,'#96602f');
+ R(1,1,28,3,'#d29a5b');R(1,1,28,1,'#f0bd7c');R(1,4,28,1,'#5f3b1c');
+ R(1,4,2,20,'#7c4e26');R(27,4,2,20,'#7c4e26');
+ // 칸 내부(어두운 나무)
+ R(4,5,22,4,'#3a2412');R(4,11,22,4,'#3a2412');R(4,17,22,5,'#3a2412');
+ // 선반 판 / 바닥 판
+ R(3,9,24,1,'#d99a5c');R(3,10,24,1,'#6b4423');
+ R(3,15,24,1,'#d99a5c');R(3,16,24,1,'#6b4423');
+ R(3,22,24,1,'#d99a5c');R(3,23,24,1,'#6b4423');
+ function book(px,py,w,h,c){R(px,py,w,h,c);R(px,py,w,1,'rgba(255,255,255,.35)');R(px+w-1,py,1,h,'rgba(0,0,0,.25)');}
+ // 1단(아래 y8)
+ book(4,5,2,4,'#ef4444');book(7,5,2,4,'#3b82f6');book(10,6,2,3,'#facc15');
+ book(13,5,3,4,'#a855f7');R(14,7,1,1,'#f8fafc');
+ book(17,5,2,4,'#22c55e');book(20,6,2,3,'#06b6d4');book(23,5,3,4,'#f97316');
+ // 2단(아래 y14)
+ book(4,11,3,4,'#22c55e');R(5,13,1,1,'#f8fafc');
+ book(8,11,2,4,'#ec4899');book(11,12,2,3,'#f97316');book(14,11,2,4,'#3b82f6');
+ book(17,11,2,4,'#e2e8f0');book(20,11,3,4,'#ef4444');R(21,13,1,1,'#f8fafc');
+ book(24,11,2,4,'#06b6d4');
+ // 3단(아래 y21)
+ book(4,17,2,5,'#a855f7');book(7,18,2,4,'#facc15');book(10,17,3,5,'#3b82f6');R(11,19,1,1,'#f8fafc');
+ book(14,18,2,4,'#ef4444');book(17,17,2,5,'#22c55e');book(20,18,2,4,'#06b6d4');book(23,17,3,5,'#f97316');
+ // 바깥 실루엣 검은 외곽선(반투명 그림자는 제외)
+ var img=x.getImageData(0,0,W,H),d=img.data,out=[];
+ function A(px,py){if(px<0||py<0||px>=W||py>=H)return 0;return d[(py*W+px)*4+3];}
+ for(var py=0;py<H;py++)for(var px=0;px<W;px++){
+  if(d[(py*W+px)*4+3]===0&&(A(px-1,py)>128||A(px+1,py)>128||A(px,py-1)>128||A(px,py+1)>128))out.push([px,py]);
+ }
+ x.fillStyle='#1b1b2f';out.forEach(function(p){x.fillRect(p[0],p[1],1,1);});
+}
+// ===== 소품 도트 =====
+var CUP_ROWS=['..S..S..','.S..S...','........','.CCCCCC.','.WWWWWW.','.WWWWWWh','.WWWWWWh','..WWWW..','...WW...'];
+var CUP_PAL={S:'#cbd5e1',C:'#8b4a1a',W:'#f8fafc',h:'#e2e8f0'};
+var PLATE_ROWS=['..........','.YYYYYYYY.','.yDDDDDDy.','yYYYYYYYYy','.BBBBBBBB.'];
+var PLATE_PAL={Y:'#fde047',y:'#eab308',D:'#78350f',B:'#3f3f46'};
+var MON_ROWS=['............','.KKKKKKKKKK.','.KSSSSSSSSK.','.KSllSSSSlK.','.KSSSSSSSSK.','.KSlllSSSSK.','.KSSSSSSSlK.','.KSSSSSSSSK.','.KKKKKKKKKK.','.....KK.....','...KKKKKK...'];
+var MON_PAL={K:'#334155',S:'#67e8f9',l:'#0e7490'};
+var PAPER_ROWS=['...........','..WWWWWWW..','.wwwwwwwww.','.wgggggggw.','.wwwwwwwww.','.wgggggwww.','.wwwwwwwww.','...........'];
+var PAPER_PAL={W:'#e2e8f0',w:'#ffffff',g:'#94a3b8'};
+var CUPS_ROWS=['..............','..CCC....CCC..','..WWW....WWW..','..WWW....WWW..','..............'];
+var CUPS_PAL={C:'#a16207',W:'#f8fafc'};
+var off=document.getElementById('office');
+var deskEl={};
+// ===== 도트 화분 배치 =====
+(function(){
+ var p=document.createElement('div');p.id='plant';
+ var cv=document.createElement('canvas');drawPix(cv,PLANT,PLANT_PAL);p.appendChild(cv);
+ off.appendChild(p);
+})();
+// ===== 책꽂이(서류함) 그리기 =====
+(function(){var cv=document.querySelector('#cab canvas');if(cv)drawBookcase(cv);})();
+// ===== 회의 테이블 소품 =====
+document.getElementById('table').appendChild(makeProp(PAPER_ROWS,PAPER_PAL,'p-papers'));
+document.getElementById('table').appendChild(makeProp(CUPS_ROWS,CUPS_PAL,'p-cups'));
+// ===== 책상·캐릭터 배치 =====
 var tick=0;
 setInterval(function(){
  tick++;
  CH.forEach(function(c){var e=document.getElementById('ch'+c.id);drawSprite(c,(e&&e.classList.contains('walk')&&tick%2)?1:0);});
 },250);
-// ===== 책상·이름표 배치(겹침 방지) =====
 // 캐릭터 높이: 말풍선(숨김 16+3) + 얼굴(48) + 이름(2+14) = 83px (고정 px)
 // 책상 아래 'OO 자리' 글자 영역: 16px, 그 위로 이름표와 9px 간격을 두고 캐릭터를 세운다.
 var WALK_MS=3200; // 걷는 시간(ms) — CSS transition 3.2s와 같은 값
@@ -125,20 +251,39 @@ var DESK_H=15; // 책상 높이(%)
 var CHAR_BLOCK_H=83;
 var DESK_LABEL_H=16;
 var NAME_GAP=9;
+function deskTopPct(c){return c.desk.row==='top'?topRowTopPct:BOTTOM_ROW_TOP;}
 function deskPos(c){
  // 캐릭터(15%)를 책상(22%) 가운데에 맞추고(+3.5%), 이름표가 'OO 자리' 위에서 끝나게 한다
- var deskBottom=c.desk[1]+8+DESK_H;
- return [c.desk[0]+3.5,'calc('+deskBottom+'% - '+(CHAR_BLOCK_H+DESK_LABEL_H+NAME_GAP)+'px)'];
+ var deskBottom=deskTopPct(c)+DESK_H;
+ return [c.desk.l+3.5,'calc('+deskBottom+'% - '+(CHAR_BLOCK_H+DESK_LABEL_H+NAME_GAP)+'px)'];
 }
-var off=document.getElementById('office');
+function workPos(k){return [WORK_L[k],cabBottomPx+'px'];}
+function seatPos(k){return [SEAT_L[k],TABLE_TOP-1];}
+function layout(){
+ var H=off.clientHeight;if(!H)return;
+ // 윗줄 책상: 말풍선이 보여도 #office 위로 잘리지 않도록 필요한 만큼만 내려서 배치
+ var need=(CHAR_BLOCK_H+DESK_LABEL_H+NAME_GAP+BUBBLE_PAD)/H*100-DESK_H;
+ topRowTopPct=Math.max(TOP_ROW_MIN,Math.ceil(need*100)/100);
+ CH.forEach(function(c){
+  var el=deskEl[c.id];if(!el)return;
+  el.style.top=deskTopPct(c)+'%';
+ });
+ var cab=document.getElementById('cab');
+ cabBottomPx=cab.offsetTop+cab.offsetHeight+1;
+}
 CH.forEach(function(c){
  var d=document.createElement('div');d.className='desk';
- d.style.left=c.desk[0]+'%';d.style.top=(c.desk[1]+8)+'%';d.textContent=c.nm+' 자리';off.appendChild(d);
+ d.style.left=c.desk.l+'%';
+ d.innerHTML='<div class="legs"><i class="l"></i><i class="r"></i></div><div class="shadow"></div><div class="apron"><span class="lbl">'+c.nm+' 자리</span></div>';
+ if(c.id==='R'){d.appendChild(makeProp(CUP_ROWS,CUP_PAL,'p-cup'));d.appendChild(makeProp(PLATE_ROWS,PLATE_PAL,'p-plate'));}
+ if(c.id==='J'){d.appendChild(makeProp(MON_ROWS,MON_PAL,'p-mon glow'));}
+ off.appendChild(d);deskEl[c.id]=d;
  var e=document.createElement('div');e.className='ch';e.id='ch'+c.id;
  e.innerHTML='<div class="bubble"> </div><div class="face"><canvas width="16" height="16"></canvas></div><div class="nm">'+c.nm+'</div>';
- drawSprite(c,0);
- off.appendChild(e);place(c,deskPos(c),'');
+ off.appendChild(e);drawSprite(c,0);
 });
+layout();
+CH.forEach(function(c){place(c,deskPos(c),'');});
 function place(c,pos,say){
  var e=document.getElementById('ch'+c.id);
  var L=pos[0]+'%',T=(typeof pos[1]==='string')?pos[1]:pos[1]+'%';
@@ -175,7 +320,8 @@ function render(){
  if(STATUS_URL){
   ['S','D'].forEach(function(id,k){
    var c=CH.filter(function(x){return x.id===id})[0],v=live[NAME[id]];
-   if(v&&v.state==='작업 중')place(c,P.cab[k],'작업 중');
+   if(v&&v.state==='작업 중')place(c,workPos(k),'작업 중');
+   else if(v&&v.state==='회의 중')place(c,seatPos(k),'회의 중');
   });
   active().forEach(function(s){
    if(s.who!=='J')return;
@@ -186,16 +332,31 @@ function render(){
  active().forEach(function(s){
   var c=CH.filter(function(x){return x.id===s.who})[0];
   if(s.who==='J'||s.to==='desk'){place(c,deskPos(c),s.say);}
-  else{place(c,P[s.to][s.who==='S'?0:1],s.say);}
+  else if(s.to==='cab'){place(c,workPos(s.who==='S'?0:1),s.say);}
+  else{place(c,seatPos(s.who==='S'?0:1),s.say);}
  });
 }
+function relayout(){
+ off.classList.add('noanim');
+ layout();
+ home();
+ render();
+ requestAnimationFrame(function(){requestAnimationFrame(function(){off.classList.remove('noanim');});});
+}
+window.addEventListener('resize',relayout);
+window.addEventListener('orientationchange',relayout);
 function demo(fn,ms){clearTimeout(timer);manual=true;home();fn();timer=setTimeout(function(){manual=null;render();},ms||9000);}
 document.getElementById('b1').onclick=function(){demo(function(){
- var i=0;CH.forEach(function(c){if(c.id==='J'){place(c,deskPos(c),'자리 고정');return;}place(c,P.table[i++],'회의');});
+ CH.forEach(function(c){
+  if(c.id==='J'){place(c,deskPos(c),'자리 고정');return;}
+  if(c.id==='S'){place(c,seatPos(0),'회의');return;}
+  if(c.id==='D'){place(c,seatPos(1),'회의');return;}
+  place(c,[42.5,TABLE_TOP-9],'회의');
+ });
  document.getElementById('clock').textContent='회의 소집 시연 중';
 });};
 document.getElementById('b2').onclick=function(){demo(function(){
- var c=CH[2];place(c,P.cab[1],'검수 중');
+ var c=CH[2];place(c,workPos(1),'검수 중');
  document.getElementById('clock').textContent='뉴스 검수 시연 중';
 });};
 document.getElementById('b3').onclick=function(){demo(function(){
