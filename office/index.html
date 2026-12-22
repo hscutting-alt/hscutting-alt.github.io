@@ -1,12 +1,34 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1e3a8a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AI 사무실">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
 <title>류테크 AI 가상 사무실</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:-apple-system,"Noto Sans KR",sans-serif;background:#eef1f6;color:#1f2937;padding:10px;max-width:520px;margin:auto}
 h1{font-size:18px;margin:6px 0}
 .sub{font-size:12px;color:#6b7280;margin-bottom:8px}
+#topbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:2px 0 8px}
+#clock{font-size:12px;color:#374151;white-space:nowrap}
+#livebar{display:inline-flex;align-items:center;gap:6px;min-width:0;max-width:100%;background:#f1f5f9;border:1px solid #d7dee8;border-radius:999px;padding:2px 3px 2px 9px;font-size:11px;line-height:1.5;color:#475569;transition:background .2s,border-color .2s,color .2s}
+#livebar .dot{flex:none;width:8px;height:8px;border-radius:50%;background:#94a3b8}
+#livebar .txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+#livebar.ok{background:#ecfdf5;border-color:#a7f3d0;color:#065f46}
+#livebar.ok .dot{background:#10b981;box-shadow:0 0 0 3px rgba(16,185,129,.18)}
+#livebar.err{background:#fef2f2;border-color:#fecaca;color:#b91c1c}
+#livebar.err .dot{background:#ef4444;box-shadow:0 0 0 3px rgba(239,68,68,.18)}
+#refresh{flex:none;border:1px solid #c7d2fe;background:#eef2ff;color:#1e3a8a;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700;line-height:1.5;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#refresh:active{transform:scale(.95)}
+#refresh:disabled{opacity:.6;cursor:default}
+#refresh.flash{animation:flash .55s ease}
+@keyframes flash{0%{background:#1e3a8a;color:#fff;border-color:#1e3a8a;transform:scale(.94)}100%{background:#eef2ff;color:#1e3a8a;border-color:#c7d2fe;transform:scale(1)}}
 #office{position:relative;width:100%;aspect-ratio:1/1.05;background:#fff;border:2px solid #cbd5e1;border-radius:14px;overflow:hidden}
 .zone{position:absolute;border:2px dashed #cbd5e1;border-radius:10px;font-size:11px;color:#64748b;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px;background:#f8fafc}
 #table{left:30%;top:38%;width:40%;height:20%;background:#fde68a;border-color:#f59e0b;color:#92400e}
@@ -20,16 +42,22 @@ h1{font-size:18px;margin:6px 0}
 .ch.walk .face{animation:hop .5s infinite alternate}
 @keyframes hop{to{transform:translateY(-5px)}}
 #btns{display:flex;gap:6px;margin:8px 0}
-button{flex:1;padding:10px 4px;border:0;border-radius:10px;background:#2563eb;color:#fff;font-size:13px;font-weight:700}
-button.b2{background:#7c3aed}button.b3{background:#059669}
+#btns button{flex:1;padding:10px 4px;border:0;border-radius:10px;background:#2563eb;color:#fff;font-size:13px;font-weight:700}
+#btns button.b2{background:#7c3aed}#btns button.b3{background:#059669}
 table{width:100%;border-collapse:collapse;font-size:12px;background:#fff;border-radius:10px;overflow:hidden}
 td,th{padding:6px;border-bottom:1px solid #e5e7eb;text-align:left}
 th{background:#f1f5f9}
-#clock{font-size:12px;color:#374151;margin:4px 0}
 </style></head><body>
 <h1>류테크 AI 가상 사무실</h1>
 <div class="sub">실시간 연동판 · Cloudflare Workers 연결 (비서실장·대리 실시간, 주임 시간표 고정)</div>
-<div id="clock"></div>
+<div id="topbar">
+ <div id="clock"></div>
+ <div id="livebar" class="wait" role="status" aria-live="polite" title="Cloudflare Workers 실시간 상태 연결">
+  <span class="dot" aria-hidden="true"></span>
+  <span class="txt" id="liveText">연결 확인 중…</span>
+  <button id="refresh" type="button" aria-label="실시간 상태 새로고침">새로고침</button>
+ </div>
+</div>
 <div id="office">
  <div class="zone" id="table">회의 테이블</div>
  <div class="zone" id="cab">서류함(드라이브)</div>
@@ -55,6 +83,7 @@ var SCH=[
  {h:20,m:0,who:'D',txt:'대리 AI 뉴스 검수',to:'cab',say:'검수 중'}
 ];
 var STATUS_URL='https://ryutech-office-status.hscutting.workers.dev/status'; // Cloudflare Workers 실시간 상태 URL
+var POLL_MS=10000; // 실시간 상태 확인 주기(10초)
 var DUR=20; // 시간표 일정이 화면에 표시되는 길이(분)
 // ===== 아래는 건드리지 않아도 됩니다 =====
 var P={table:[[16,42],[69,42],[30,62],[55,62]],cab:[[68,20],[83,20]]};
@@ -128,11 +157,75 @@ SCH.forEach(function(s){
  var r=tb.insertRow();r.insertCell().textContent=('0'+s.h).slice(-2)+':'+('0'+s.m).slice(-2);
  r.insertCell().textContent=CH.filter(function(x){return x.id===s.who})[0].nm;r.insertCell().textContent=s.txt;
 });
+// ===== 실시간 상태 연결(10초마다) + 상태 표시줄 =====
 var live={};
-function pull(){
- if(!STATUS_URL)return;
- fetch(STATUS_URL,{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){live=j.status||{};render();}).catch(function(){});
+var pullSeq=0;
+var liveBar=document.getElementById('livebar');
+var liveText=document.getElementById('liveText');
+var refreshBtn=document.getElementById('refresh');
+function pad2(n){return ('0'+n).slice(-2);}
+function hms(){
+ try{
+  var f=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+  var p=f.formatToParts(new Date()),h='',m='',s='';
+  p.forEach(function(x){if(x.type==='hour')h=x.value;else if(x.type==='minute')m=x.value;else if(x.type==='second')s=x.value;});
+  return pad2(+h%24)+':'+pad2(+m)+':'+pad2(+s);
+ }catch(e){
+  var d=new Date();return pad2(d.getHours())+':'+pad2(d.getMinutes())+':'+pad2(d.getSeconds());
+ }
 }
+function setLive(state,t){
+ liveBar.classList.remove('wait','ok','err');
+ liveBar.classList.add(state);
+ if(state==='ok')liveText.textContent='실시간 연결 · 마지막 확인 '+(t||hms());
+ else if(state==='err')liveText.textContent='연결 오류 · 재시도 중';
+ else liveText.textContent='연결 확인 중…';
+}
+function pull(manualPull){
+ if(!STATUS_URL)return;
+ var seq=++pullSeq;
+ if(manualPull){
+  refreshBtn.classList.remove('flash');void refreshBtn.offsetWidth;refreshBtn.classList.add('flash');
+  refreshBtn.disabled=true;
+ }
+ fetch(STATUS_URL+'?t='+Date.now(),{cache:'no-store'})
+  .then(function(r){
+   if(!r.ok)throw new Error('HTTP '+r.status);
+   return r.json();
+  })
+  .then(function(j){
+   if(seq!==pullSeq)return;
+   live=(j&&j.status)||{};
+   setLive('ok',hms());
+   render();
+  })
+  .catch(function(){
+   if(seq!==pullSeq)return;
+   setLive('err');
+  })
+  .then(function(){
+   if(manualPull)refreshBtn.disabled=false;
+  });
+}
+refreshBtn.onclick=function(){pull(true);};
+document.addEventListener('visibilitychange',function(){
+ if(document.visibilityState==='visible'){pull();render();}
+});
 render();setInterval(render,30000);
-if(STATUS_URL){pull();setInterval(pull,20000);}
+if(STATUS_URL){pull();setInterval(pull,POLL_MS);}
+// ===== PWA 서비스워커 자동 업데이트 =====
+if('serviceWorker' in navigator){
+ var refreshed=false;
+ navigator.serviceWorker.addEventListener('controllerchange',function(){
+  if(refreshed)return;
+  refreshed=true;
+  location.reload();
+ });
+ window.addEventListener('load',function(){
+  navigator.serviceWorker.register('/office/sw.js',{scope:'/office/',updateViaCache:'none'}).then(function(reg){
+   reg.update();
+   setInterval(function(){reg.update();},1800000); // 30분마다 새 버전 확인
+  }).catch(function(){});
+ });
+}
 </script></body></html>
