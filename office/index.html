@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>류테크 AI 가상 사무실</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"Noto Sans KR",sans-serif;background:#eef1f6;color:#1f2937;padding:10px;max-width:520px;margin:auto}
+h1{font-size:18px;margin:6px 0}
+.sub{font-size:12px;color:#6b7280;margin-bottom:8px}
+#office{position:relative;width:100%;aspect-ratio:1/1.05;background:#fff;border:2px solid #cbd5e1;border-radius:14px;overflow:hidden}
+.zone{position:absolute;border:2px dashed #cbd5e1;border-radius:10px;font-size:11px;color:#64748b;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px;background:#f8fafc}
+#table{left:30%;top:38%;width:40%;height:20%;background:#fde68a;border-color:#f59e0b;color:#92400e}
+#cab{left:72%;top:4%;width:24%;height:18%;background:#dbeafe;border-color:#60a5fa;color:#1e40af}
+.desk{position:absolute;width:22%;height:14%;background:#e5e7eb;border:2px solid #9ca3af;border-radius:8px;font-size:11px;text-align:center;display:flex;align-items:flex-end;justify-content:center;padding-bottom:2px;color:#4b5563}
+.ch{position:absolute;width:15%;text-align:center;transition:left 1.6s ease,top 1.6s ease;z-index:2}
+.ch .face{font-size:30px;line-height:1;background:#fff;border:2px solid #94a3b8;border-radius:50%;width:46px;height:46px;margin:auto;display:flex;align-items:center;justify-content:center}
+.ch .nm{font-size:11px;font-weight:700;margin-top:2px}
+.ch .bubble{font-size:10px;background:#111827;color:#fff;border-radius:8px;padding:2px 6px;margin-bottom:3px;min-height:16px;white-space:nowrap}
+.ch.walk .face{animation:hop .5s infinite alternate}
+@keyframes hop{to{transform:translateY(-5px)}}
+#btns{display:flex;gap:6px;margin:8px 0}
+button{flex:1;padding:10px 4px;border:0;border-radius:10px;background:#2563eb;color:#fff;font-size:13px;font-weight:700}
+button.b2{background:#7c3aed}button.b3{background:#059669}
+table{width:100%;border-collapse:collapse;font-size:12px;background:#fff;border-radius:10px;overflow:hidden}
+td,th{padding:6px;border-bottom:1px solid #e5e7eb;text-align:left}
+th{background:#f1f5f9}
+#clock{font-size:12px;color:#374151;margin:4px 0}
+</style></head><body>
+<h1>류테크 AI 가상 사무실</h1>
+<div class="sub">실시간 연동판 · Cloudflare Workers 연결 (비서실장·대리 실시간, 주임 시간표 고정)</div>
+<div id="clock"></div>
+<div id="office">
+ <div class="zone" id="table">회의 테이블</div>
+ <div class="zone" id="cab">서류함(드라이브)</div>
+</div>
+<div id="btns"><button id="b1">회의 소집</button><button class="b2" id="b2">뉴스 검수</button><button class="b3" id="b3">휴식</button></div>
+<table id="sch"><tr><th>시각</th><th>담당</th><th>내용</th></tr></table>
+<script>
+// ===== 설정(여기만 고치면 됩니다) =====
+// 캐릭터: 이름, 이모지, 자리(책상) 위치(% 단위 left/top)
+var CH=[
+ {id:'R',nm:'대표 R',em:'👑',desk:[6,12]},
+ {id:'S',nm:'비서실장',em:'📋',desk:[6,74]},
+ {id:'D',nm:'대리',em:'🧑‍💼',desk:[72,74]},
+ {id:'J',nm:'주임',em:'💎',desk:[39,12]}  // 주임은 항상 책상에 고정
+];
+// 시간표(서울 시각, 24시간): 시, 분, 담당, 내용, 어디로(desk/table/cab), 말풍선
+var SCH=[
+ {h:4,m:30,who:'J',txt:'주임 뉴스 작성(책상 고정)',to:'desk',say:'뉴스 작성 중'},
+ {h:6,m:0,who:'D',txt:'대리 뉴스 검수 + 시트 줄',to:'cab',say:'검수 중'},
+ {h:6,m:50,who:'S',txt:'비서실장 준비',to:'desk',say:'준비 중'},
+ {h:7,m:0,who:'S',txt:'비서실장 메일 발송',to:'cab',say:'발송 중'},
+ {h:19,m:0,who:'J',txt:'주임 AI 뉴스(책상 고정)',to:'desk',say:'뉴스 작성 중'},
+ {h:20,m:0,who:'D',txt:'대리 AI 뉴스 검수',to:'cab',say:'검수 중'}
+];
+var STATUS_URL='https://ryutech-office-status.hscutting.workers.dev/status'; // Cloudflare Workers 실시간 상태 URL
+var DUR=20; // 시간표 일정이 화면에 표시되는 길이(분)
+// ===== 아래는 건드리지 않아도 됩니다 =====
+var P={table:[[16,42],[69,42],[30,62],[55,62]],cab:[[66,26],[82,26]]};
+var off=document.getElementById('office');
+CH.forEach(function(c){
+ var d=document.createElement('div');d.className='desk';
+ d.style.left=c.desk[0]+'%';d.style.top=(c.desk[1]+8)+'%';d.textContent=c.nm+' 자리';off.appendChild(d);
+ var e=document.createElement('div');e.className='ch';e.id='ch'+c.id;
+ e.innerHTML='<div class="bubble"> </div><div class="face">'+c.em+'</div><div class="nm">'+c.nm+'</div>';
+ off.appendChild(e);place(c,c.desk,'');
+});
+function place(c,pos,say){
+ var e=document.getElementById('ch'+c.id);
+ var moved=(e.style.left!==pos[0]+'%'||e.style.top!==pos[1]+'%');
+ e.style.left=pos[0]+'%';e.style.top=pos[1]+'%';
+ e.querySelector('.bubble').textContent=say||' ';
+ if(moved){e.classList.add('walk');setTimeout(function(){e.classList.remove('walk')},1700);}
+}
+function home(){CH.forEach(function(c){place(c,c.desk,'')});}
+var manual=null,timer=null;
+function seoul(){
+ var f=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',hour12:false});
+ var p=f.formatToParts(new Date());var h=+p.find(function(x){return x.type==='hour'}).value%24,m=+p.find(function(x){return x.type==='minute'}).value;
+ return [h,m];
+}
+function active(){
+ var t=seoul(),now=t[0]*60+t[1],out=[];
+ SCH.forEach(function(s){var st=s.h*60+s.m;if(now>=st&&now<st+DUR)out.push(s)});
+ return out;
+}
+var NAME={S:'비서실장',D:'대리',J:'주임'};
+function render(){
+ var t=seoul();
+ document.getElementById('clock').textContent='서울 '+('0'+t[0]).slice(-2)+':'+('0'+t[1]).slice(-2)+(manual?' · 버튼 시연 중':'');
+ if(manual)return;
+ home();
+ if(STATUS_URL){
+  ['S','D'].forEach(function(id,k){
+   var c=CH.filter(function(x){return x.id===id})[0],v=live[NAME[id]];
+   if(v&&v.state==='작업 중')place(c,P.cab[k],'작업 중');
+  });
+  active().forEach(function(s){
+   if(s.who!=='J')return;
+   var c=CH.filter(function(x){return x.id==='J'})[0];place(c,c.desk,s.say);
+  });
+  return;
+ }
+ active().forEach(function(s){
+  var c=CH.filter(function(x){return x.id===s.who})[0];
+  if(s.who==='J'||s.to==='desk'){place(c,c.desk,s.say);}
+  else{place(c,P[s.to][s.who==='S'?0:1],s.say);}
+ });
+}
+function demo(fn,ms){clearTimeout(timer);manual=true;home();fn();timer=setTimeout(function(){manual=null;render();},ms||9000);}
+document.getElementById('b1').onclick=function(){demo(function(){
+ var i=0;CH.forEach(function(c){if(c.id==='J'){place(c,c.desk,'자리 고정');return;}place(c,P.table[i++],'회의');});
+ document.getElementById('clock').textContent='회의 소집 시연 중';
+});};
+document.getElementById('b2').onclick=function(){demo(function(){
+ var c=CH[2];place(c,P.cab[1],'검수 중');
+ document.getElementById('clock').textContent='뉴스 검수 시연 중';
+});};
+document.getElementById('b3').onclick=function(){demo(function(){
+ CH.forEach(function(c){place(c,c.desk,c.id==='J'?'':'휴식 ☕');});
+ document.getElementById('clock').textContent='휴식 시연 중';
+},6000);};
+var tb=document.getElementById('sch');
+SCH.forEach(function(s){
+ var r=tb.insertRow();r.insertCell().textContent=('0'+s.h).slice(-2)+':'+('0'+s.m).slice(-2);
+ r.insertCell().textContent=CH.filter(function(x){return x.id===s.who})[0].nm;r.insertCell().textContent=s.txt;
+});
+var live={};
+function pull(){
+ if(!STATUS_URL)return;
+ fetch(STATUS_URL,{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){live=j.status||{};render();}).catch(function(){});
+}
+render();setInterval(render,30000);
+if(STATUS_URL){pull();setInterval(pull,20000);}
+</script></body></html>
