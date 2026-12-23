@@ -54,11 +54,11 @@ h1{font-size:18px;margin:6px 0}
 .desk .p-mon.glow{filter:drop-shadow(0 0 3px rgba(103,232,249,.85))}
 /* ===== 책꽂이(서류함) ===== */
 #cab{position:absolute;left:71%;top:2.5%;width:23%;pointer-events:none}
-#cab canvas{display:block;width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges}
+#cab canvas,#cab img{display:block;width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges}
 #cab .cab-lbl{margin-top:1px;text-align:center;font-family:"Courier New",monospace;font-size:11px;line-height:14px;font-weight:700;color:#fff;white-space:nowrap;text-shadow:1px 1px 0 #1b1b2f,-1px 1px 0 #1b1b2f,1px -1px 0 #1b1b2f,-1px -1px 0 #1b1b2f}
 /* ===== 도트 화분 ===== */
 #plant{position:absolute;left:31%;top:66%;width:32px;height:32px;line-height:0;pointer-events:none;filter:drop-shadow(2px 3px 0 rgba(27,27,47,.28))}
-#plant canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+#plant canvas,#plant img{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
 @media (min-width:460px){#plant{width:48px;height:48px}}
 /* ===== 소품(도트 캔버스) ===== */
 .prop{position:absolute;display:block;image-rendering:pixelated;image-rendering:crisp-edges;pointer-events:none}
@@ -68,16 +68,16 @@ h1{font-size:18px;margin:6px 0}
 .ch .face{width:48px;height:48px;margin:auto;line-height:0}
 .ch .face canvas{width:48px;height:48px;image-rendering:pixelated;image-rendering:crisp-edges}
 .ch .nm{font-size:11px;font-weight:700;line-height:12px;margin-top:1px;padding:0 4px;border-radius:3px;background:rgba(15,23,42,.80);box-shadow:0 0 0 1px rgba(11,16,32,.75);font-family:"Courier New",monospace;color:#fff;white-space:nowrap;text-shadow:1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000,0 1px 0 #000,0 -1px 0 #000,1px 0 0 #000,-1px 0 0 #000}
-.ch .bubble{display:flex;align-items:center;justify-content:center;gap:4px;width:max-content;max-width:170px;font-size:12px;font-family:"Courier New",monospace;background:#111;color:#fff;border:2px solid #fff;border-radius:0;padding:1px 6px;margin:0 0 2px;height:19px;line-height:13px;white-space:nowrap;visibility:hidden}
+.ch .bubble{display:flex;align-items:center;justify-content:center;gap:4px;width:max-content;max-width:170px;font-size:12px;font-family:"Courier New",monospace;background:#111;color:#fff;border:2px solid #fff;border-radius:6px;padding:1px 6px;margin:0 0 2px;height:19px;line-height:13px;white-space:nowrap;visibility:hidden}
 .ch .bubble.show{visibility:visible}
 .ch .bubble .btxt{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ch .bubble .badge{display:none;flex:none;font-size:11px;font-weight:700;line-height:13px;padding:0 4px;background:#fde047;color:#1b1b2f;white-space:nowrap}
+.ch .bubble .badge{display:none;flex:none;font-size:11px;font-weight:700;line-height:13px;padding:0 4px;border-radius:3px;background:#fde047;color:#1b1b2f;white-space:nowrap}
 .ch .bubble.has-badge .badge{display:block}
 .ch .bubble.idle{background:#eef2f7;color:#475569;border-color:#94a3b8;font-weight:400}
 .ch.walk .face{animation:hop .5s infinite alternate}
 @keyframes hop{to{transform:translateY(-5px)}}
 /* ===== 상단 벽 류테크 네온 간판 ===== */
-#neon{position:absolute;left:25%;top:2px;transform:translateX(-50%);z-index:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:2px 10px;background:rgba(20,22,44,.94);border:1px solid #0b0c1c;box-shadow:0 1px 0 rgba(255,255,255,.10) inset;pointer-events:none;line-height:1;white-space:nowrap;font-family:"Courier New",monospace}
+#neon{position:absolute;left:25%;top:2px;transform:translateX(-50%);z-index:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:2px 10px;background:rgba(20,22,44,.94);border:1px solid #0b0c1c;border-radius:7px;box-shadow:0 1px 0 rgba(255,255,255,.10) inset;pointer-events:none;line-height:1;white-space:nowrap;font-family:"Courier New",monospace}
 #neon .dots{display:flex;gap:5px;height:5px;align-items:center}
 #neon .dots i{display:block;width:5px;height:5px;border-radius:50%}
 #neon .dots i:nth-child(1){background:#ff7ad9;box-shadow:0 0 4px #ff7ad9,0 0 7px rgba(255,122,217,.6)}
@@ -124,7 +124,7 @@ th{background:#f1f5f9}
   <div class="shadow"></div>
   <div class="apron"><span class="lbl">회의 테이블</span></div>
  </div>
- <div id="cab" role="img" aria-label="서류함 책꽂이"><canvas width="30" height="28"></canvas><div class="cab-lbl">서류함</div></div>
+ <div id="cab" role="img" aria-label="서류함 책꽂이"><img id="cabImg" alt="" width="30" height="28"><div class="cab-lbl">서류함</div></div>
  <div id="neon" role="img" aria-label="류테크 네온 간판"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="txt" aria-hidden="true"><span class="c1">류</span><span class="c2">테</span><span class="c3">크</span></span></div>
 </div>
 <div id="btns"><button id="b1">회의 소집</button><button class="b2" id="b2">뉴스 검수</button><button class="b3" id="b3">휴식</button></div>
@@ -198,11 +198,12 @@ function drawPix(cv,rows,pal){
  }
 }
 function makeProp(rows,pal,cls,scale){
- var cv=document.createElement('canvas');cv.className='prop '+cls;
+ var cv=document.createElement('canvas');
  drawPix(cv,rows,pal);
- cv.style.width=(rows[0].length*(scale||2))+'px';
- cv.style.height=(rows.length*(scale||2))+'px';
- return cv;
+ var img=makePixImg(cv,'prop '+cls);
+ img.style.width=(rows[0].length*(scale||2))+'px';
+ img.style.height=(rows.length*(scale||2))+'px';
+ return img;
 }
 // ===== 도트 화분 (16x16) =====
 var PLANT=['................','.....gG..Gg.....','...gGGGggGGGg...','..gGGGGGGGGGGg..','.gGGGhGGGGhGGGg.','.GGGGGGggGGGGGG.','..gGGGGGGGGGGg..','..gGGGGGGGGGGg..','...ggGGGGGGgg...','.....rrrrrr.....','....rRRRRRRr....','....rRRRRRRr....','....rRRRRRRr....','....RRRRRRRR....','.....RRRRRR.....','......rrrr......'];
@@ -260,23 +261,49 @@ var CUPS_ROWS=['..............','..CCC....CCC..','..WWW....WWW..','..WWW....WWW.
 var CUPS_PAL={C:'#a16207',W:'#f8fafc'};
 var off=document.getElementById('office');
 var deskEl={};
+// ===== 원샷 캔버스 → <img> (안드로이드 크롬/웹뷰에서 비트맵이 버려져 사라지는 현상 방지) =====
+var PIX_IMGS=[];
+function trackPixImg(img,cv,url){
+ img.width=cv.width;img.height=cv.height;
+ img.draggable=false;
+ url=url||cv.toDataURL('image/png');
+ img.src=url;
+ PIX_IMGS.push({el:img,url:url});
+ return img;
+}
+function makePixImg(cv,cls){
+ var img=document.createElement('img');
+ if(cls)img.className=cls;
+ img.alt='';
+ return trackPixImg(img,cv);
+}
+function verifyPixImgs(){
+ PIX_IMGS.forEach(function(p){
+  var im=p.el;if(!im.parentNode)return;
+  if(!im.getAttribute('src')){im.src=p.url;return;}
+  if(im.complete&&(im.naturalWidth===0||im.naturalHeight===0)){im.src='';im.src=p.url;return;}
+  if(typeof im.decode==='function')im.decode().catch(function(){im.src='';im.src=p.url;});
+ });
+}
 // ===== 도트 화분 배치 =====
 (function(){
  var p=document.createElement('div');p.id='plant';
- var cv=document.createElement('canvas');drawPix(cv,PLANT,PLANT_PAL);p.appendChild(cv);
+ var cv=document.createElement('canvas');drawPix(cv,PLANT,PLANT_PAL);
+ p.appendChild(makePixImg(cv));
  off.appendChild(p);
 })();
 // ===== 책꽂이(서류함) 그리기 =====
-(function(){var cv=document.querySelector('#cab canvas');if(cv)drawBookcase(cv);})();
+(function(){var im=document.getElementById('cabImg');if(!im)return;var cv=document.createElement('canvas');drawBookcase(cv);trackPixImg(im,cv);})();
 // ===== 회의 테이블 소품 =====
 document.getElementById('table').appendChild(makeProp(PAPER_ROWS,PAPER_PAL,'p-papers'));
 document.getElementById('table').appendChild(makeProp(CUPS_ROWS,CUPS_PAL,'p-cups'));
 // ===== 책상·캐릭터 배치 =====
 var tick=0;
-setInterval(function(){
+function redrawChars(){
  tick++;
  CH.forEach(function(c){var e=document.getElementById('ch'+c.id);drawSprite(c,(e&&e.classList.contains('walk')&&tick%2)?1:0);});
-},250);
+}
+setInterval(redrawChars,250);
 // 캐릭터 높이: 말풍선(숨김 19+2) + 얼굴(48) + 이름(1+12) = 82px (고정 px)
 // 책상 아래 'OO 자리' 글자 영역: 16px, 그 위로 이름표와 9px 간격을 두고 캐릭터를 세운다.
 var WALK_MS=3200; // 걷는 시간(ms) — CSS transition 3.2s와 같은 값
@@ -551,7 +578,7 @@ function pull(manualPull){
 }
 refreshBtn.onclick=function(){pull(true);};
 document.addEventListener('visibilitychange',function(){
- if(document.visibilityState==='visible'){pull();render();}
+ if(document.visibilityState==='visible'){verifyPixImgs();redrawChars();pull();render();}
 });
 render();setInterval(render,30000);
 if(STATUS_URL){pull();setInterval(pull,POLL_MS);}
