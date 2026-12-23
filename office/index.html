@@ -27,6 +27,7 @@ h1{font-size:18px;margin:6px 0}
 #refresh{flex:none;border:1px solid #c7d2fe;background:#eef2ff;color:#1e3a8a;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700;line-height:1.5;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #refresh:active{transform:scale(.95)}
 #refresh:disabled{opacity:.6;cursor:default}
+#ver{flex:none;display:inline-flex;align-items:center;font-family:"Courier New",monospace;font-size:11px;font-weight:700;line-height:1.5;letter-spacing:.2px;color:#1e3a8a;background:#e0e7ff;border:1px solid #c7d2fe;border-radius:999px;padding:2px 7px;white-space:nowrap}
 #refresh.flash{animation:flash .55s ease}
 @keyframes flash{0%{background:#1e3a8a;color:#fff;border-color:#1e3a8a;transform:scale(.94)}100%{background:#eef2ff;color:#1e3a8a;border-color:#c7d2fe;transform:scale(1)}}
 #office{position:relative;width:100%;aspect-ratio:1/1.05;background-color:#d9c7a3;background-image:linear-gradient(45deg,#cdb98f 25%,transparent 25%,transparent 75%,#cdb98f 75%),linear-gradient(45deg,#cdb98f 25%,transparent 25%,transparent 75%,#cdb98f 75%);background-size:32px 32px;background-position:0 0,16px 16px;border:4px solid #1b1b2f;border-radius:0;overflow:hidden}
@@ -63,12 +64,13 @@ h1{font-size:18px;margin:6px 0}
 /* ===== 소품(도트 캔버스) ===== */
 .prop{position:absolute;display:block;image-rendering:pixelated;image-rendering:crisp-edges;pointer-events:none}
 /* ===== 캐릭터 ===== */
-.ch{position:absolute;width:15%;display:flex;flex-direction:column;align-items:center;text-align:center;transition:left 3.2s ease-in-out,top 3.2s ease-in-out;z-index:2}
+.ch{position:absolute;width:15%;display:flex;flex-direction:column;align-items:center;text-align:center;transition:left 3.2s ease-in-out,top 3.2s ease-in-out;z-index:2;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.ch.noclick{cursor:default}
 .noanim .ch{transition:none}
 .ch .face{width:48px;height:48px;margin:auto;line-height:0}
 .ch .face canvas{width:48px;height:48px;image-rendering:pixelated;image-rendering:crisp-edges}
 .ch .nm{font-size:11px;font-weight:700;line-height:12px;margin-top:1px;padding:0 4px;border-radius:3px;background:rgba(15,23,42,.80);box-shadow:0 0 0 1px rgba(11,16,32,.75);font-family:"Courier New",monospace;color:#fff;white-space:nowrap;text-shadow:1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000,0 1px 0 #000,0 -1px 0 #000,1px 0 0 #000,-1px 0 0 #000}
-.ch .bubble{display:flex;align-items:center;justify-content:center;gap:4px;width:max-content;max-width:170px;font-size:12px;font-family:"Courier New",monospace;background:#111;color:#fff;border:2px solid #fff;border-radius:6px;padding:1px 6px;margin:0 0 2px;height:19px;line-height:13px;white-space:nowrap;visibility:hidden}
+.ch .bubble{display:flex;align-items:center;justify-content:center;gap:4px;width:max-content;max-width:200px;font-size:12px;font-family:"Courier New",monospace;background:#111;color:#fff;border:2px solid #fff;border-radius:6px;padding:1px 6px;margin:0 0 2px;height:19px;line-height:13px;white-space:nowrap;visibility:hidden}
 .ch .bubble.show{visibility:visible}
 .ch .bubble .btxt{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ch .bubble .badge{display:none;flex:none;font-size:11px;font-weight:700;line-height:13px;padding:0 4px;border-radius:3px;background:#fde047;color:#1b1b2f;white-space:nowrap}
@@ -101,6 +103,19 @@ h1{font-size:18px;margin:6px 0}
  .ch .bubble{padding:1px 4px;gap:3px}
  .ch .bubble .badge{padding:0 3px}
 }
+/* ===== V7.1 말풍선 탭 팝오버(하단 카드): 전체 문구 · 시작 시각 ===== */
+#pop{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);width:calc(100% - 20px);max-width:500px;background:#fff;border:1px solid #cbd5e1;border-radius:12px;box-shadow:0 8px 24px rgba(15,23,42,.28);padding:10px 12px 11px;z-index:50;font-size:12px;color:#1f2937;text-align:left}
+#pop[hidden]{display:none}
+#pop .pop-h{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+#pop .pop-nm{font-size:13px;font-weight:700;color:#111827}
+#pop .pop-st{font-size:11px;font-weight:700;line-height:16px;padding:1px 8px;border-radius:999px;background:#e0e7ff;color:#1e3a8a;white-space:nowrap}
+#pop .pop-st.busy{background:#dcfce7;color:#166534}
+#pop .pop-st.meet{background:#ffedd5;color:#9a3412}
+#pop .pop-st.idle{background:#f1f5f9;color:#475569}
+#pop .pop-x{margin-left:auto;flex:none;width:28px;height:28px;border:1px solid #cbd5e1;border-radius:999px;background:#f8fafc;color:#475569;font-size:16px;line-height:1;cursor:pointer;padding:0}
+#pop .pop-x:active{transform:scale(.94)}
+#pop .pop-msg{font-size:13px;line-height:1.5;color:#111827;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+#pop .pop-t{margin-top:6px;font-size:11px;line-height:1.4;color:#64748b;font-variant-numeric:tabular-nums}
 #btns{display:flex;gap:6px;margin:8px 0}
 #btns button{flex:1;padding:10px 4px;border:0;border-radius:10px;background:#2563eb;color:#fff;font-size:13px;font-weight:700}
 #btns button.b2{background:#7c3aed}#btns button.b3{background:#059669}
@@ -112,6 +127,7 @@ th{background:#f1f5f9}
 <div class="sub">실시간 연동판 · 도트 캐릭터 시안 · Cloudflare Workers 연결 (비서실장·대리 실시간, 주임 시간표 고정)</div>
 <div id="topbar">
  <div id="clock"></div>
+ <span id="ver" title="화면 버전">V7.1</span>
  <div id="livebar" class="wait" role="status" aria-live="polite" title="Cloudflare Workers 실시간 상태 연결">
   <span class="dot" aria-hidden="true"></span>
   <span class="txt" id="liveText">연결 확인 중…</span>
@@ -128,6 +144,11 @@ th{background:#f1f5f9}
  <div id="neon" role="img" aria-label="류테크 네온 간판"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="txt" aria-hidden="true"><span class="c1">류</span><span class="c2">테</span><span class="c3">크</span></span></div>
 </div>
 <div id="btns"><button id="b1">회의 소집</button><button class="b2" id="b2">뉴스 검수</button><button class="b3" id="b3">휴식</button></div>
+<div id="pop" role="dialog" aria-label="작업 상세" hidden>
+ <div class="pop-h"><span class="pop-nm"></span><span class="pop-st"></span><button id="popx" type="button" aria-label="닫기">×</button></div>
+ <div class="pop-msg"></div>
+ <div class="pop-t"></div>
+</div>
 <table id="sch"><tr><th>시각</th><th>담당</th><th>내용</th></tr></table>
 <script>
 // ===== 설정(여기만 고치면 됩니다) =====
@@ -151,10 +172,18 @@ var STATUS_URL='https://ryutech-office-status.hscutting.workers.dev/status'; // 
 var POLL_MS=10000; // 실시간 상태 확인 주기(10초)
 var DUR=20; // 시간표 일정이 화면에 표시되는 길이(분)
 var J_NEWS=[[4*60+30,4*60+45],[19*60,19*60+15]]; // 주임 '뉴스 작성 중' 말풍선 시간대(분): 04:30~04:45, 19:00~19:15
+var APP_VER='V7.1'; // 화면 버전(0.1 단위) — sw.js 캐시 이름과 함께 올린다
+var STALE_MS=30*60*1000; // 실시간 상태가 30분을 넘겨 갱신이 없으면 화면에서 '대기'로 표시
+// 회의 중 좌석: 비서실장=테이블 왼쪽, 대리=테이블 오른쪽, 주임=테이블 앞쪽(아래)
+var MEETING={S:'left',D:'right',J:'front'};
+var SEAT_PAD=3; // 회의 좌석과 테이블 사이 최소 여백(px)
 // ===== 아래는 건드리지 않아도 됩니다 =====
 var TABLE_TOP=42; // 회의 테이블 윗변(%) — CSS #table top과 같은 값
+var TABLE_LEFT=30,TABLE_W=37,TABLE_H=20; // CSS #table left/width/height(%)와 같은 값
 var WORK_L=[68,83]; // 서류함(책꽂이) 앞 작업 자리: 비서실장, 대리 (왼쪽 %)
-var SEAT_L=[7,78]; // 회의 테이블 옆 회의 자리: 비서실장(왼쪽), 대리(오른쪽) (왼쪽 %)
+var seatL={S:0,D:0,J:0}; // layout()이 계산: 회의 좌석 캐릭터 왼쪽 좌표(px)
+var frontTopPx=0; // layout()이 계산: 주임 앞쪽 좌석 윗변(px)
+var tableLeftPx=0,tableRightPx=0,tableBottomPx=0; // layout()이 계산: 회의 테이블 경계(px)
 var BOTTOM_ROW_TOP=80; // 아랫줄 책상 윗변(%)
 var TOP_ROW_MIN=14; // 윗줄 책상 최소 윗변(%) — 말풍선이 위로 잘리지 않는 선에서 최대한 위로
 var BUBBLE_PAD=6; // 말풍선과 #office 윗변 사이 최소 여백(px) — 넓은 화면은 layout()에서 17px까지 늘림
@@ -318,9 +347,14 @@ function deskPos(c){
  return [c.desk.l+3.5,'calc('+deskBottom+'% - '+(CHAR_BLOCK_H+DESK_LABEL_H+NAME_GAP)+'px)'];
 }
 function workPos(k){return [WORK_L[k],cabBottomPx+'px'];}
-function seatPos(k){return [SEAT_L[k],seatTopPct];}
+function seatPos(k){
+ var id=(k===0?'S':'D');
+ return [(Math.round(seatL[id]*10)/10)+'px',seatTopPct];
+}
+function frontPos(){return [(Math.round(seatL.J*10)/10)+'px',frontTopPx+'px'];} // 주임: 테이블 앞쪽(아래)
 function layout(){
  var H=off.clientHeight;if(!H)return;
+ var W=off.clientWidth;if(!W)return;
  // 회의 자리: 말풍선 아랫변이 테이블 윗변보다 1px 위에 오도록 자리 높이를 잡는다(넓은 글자 말풍선도 테이블과 안 겹침)
  var tablePx=TABLE_TOP/100*H;
  seatTopPct=(tablePx-BUBBLE_H-1)/H*100;
@@ -336,6 +370,21 @@ function layout(){
  });
  var cab=document.getElementById('cab');
  cabBottomPx=cab.offsetTop+cab.offsetHeight+1;
+ // ===== V7.1 회의 좌석: 테이블 좌우·앞쪽에 바짝 붙인다 =====
+ tableLeftPx=TABLE_LEFT/100*W;tableRightPx=(TABLE_LEFT+TABLE_W)/100*W;tableBottomPx=(TABLE_TOP+TABLE_H)/100*H;
+ function blockW(id){var e=document.getElementById('ch'+id);return e?e.getBoundingClientRect().width:W*0.15;}
+ function edgeHalf(id){ // 캐릭터 블록·얼굴(48px)·이름표 중 가장 넓은 쪽의 절반
+  var half=24,e=document.getElementById('ch'+id);
+  if(e){half=Math.max(half,e.getBoundingClientRect().width/2);var nm=e.querySelector('.nm');if(nm)half=Math.max(half,nm.offsetWidth/2);}
+  return half;
+ }
+ ['S','D','J'].forEach(function(id){
+  var bw=blockW(id),half=edgeHalf(id);
+  if(MEETING[id]==='left')seatL[id]=tableLeftPx-SEAT_PAD-half-bw/2;
+  else if(MEETING[id]==='right')seatL[id]=tableRightPx+SEAT_PAD+half-bw/2;
+  else seatL[id]=W*0.44; // 앞쪽(테이블 아래): 화분(왼쪽 31%)을 피해 살짝 오른쪽
+ });
+ frontTopPx=Math.round((tableBottomPx+15)*10)/10; // 테이블 그림자(+13px) 아래 2px
 }
 CH.forEach(function(c){
  var d=document.createElement('div');d.className='desk';
@@ -347,8 +396,46 @@ CH.forEach(function(c){
  var e=document.createElement('div');e.className='ch';e.id='ch'+c.id;
  e.innerHTML='<div class="bubble"><span class="btxt"></span><span class="badge"></span></div><div class="face"><canvas width="16" height="16"></canvas></div><div class="nm">'+c.nm+'</div>';
  e.addEventListener('transitionend',function(ev){if(ev.target!==e)return;clampBubble(e);fitNeon();});
+ if(c.id!=='R'){
+  e.setAttribute('role','button');e.tabIndex=0;e.setAttribute('aria-label',c.nm+' 상태 자세히 보기');
+  e.addEventListener('click',function(ev){ev.stopPropagation();togglePop(c.id);});
+  e.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();togglePop(c.id);}});
+ }else{e.className+= ' noclick';}
  off.appendChild(e);drawSprite(c,0);
 });
+// ===== V7.1 말풍선 탭 팝오버(하단 카드): 전체 문구 · 시작 시각 =====
+var view={},popId=null;
+var popEl=document.getElementById('pop');
+function togglePop(id){if(popId===id)closePop();else openPop(id);}
+function openPop(id){if(!view[id])return;popId=id;if(popEl)popEl.hidden=false;renderPop();}
+function closePop(){popId=null;if(popEl)popEl.hidden=true;}
+function popTimeText(v){
+ if(v.since){return '시작 시각 '+hmsof(v.since)+' · '+fmtElapsed(Date.now()-v.since)+' 경과';}
+ if(v.fixed)return '시작 시각 — (고정 시간표)';
+ return '시작 시각 —';
+}
+function renderPop(){
+ if(!popEl)return;
+ if(!popId||!view[popId]){popEl.hidden=true;return;}
+ var v=view[popId];
+ popEl.querySelector('.pop-nm').textContent=v.nm;
+ var st=popEl.querySelector('.pop-st');
+ st.textContent=v.state||v.txt||'대기';
+ st.className='pop-st'+(v.state==='작업 중'?' busy':(v.state==='회의 중'?' meet':(v.idle?' idle':'')));
+ popEl.querySelector('.pop-msg').textContent=v.txt||v.state||'대기';
+ popEl.querySelector('.pop-t').textContent=popTimeText(v);
+}
+if(popEl){
+ document.getElementById('popx').addEventListener('click',function(ev){ev.stopPropagation();closePop();});
+ document.addEventListener('click',function(ev){
+  if(!popId)return;
+  var t=ev.target;
+  if(t&&t.closest&&(t.closest('#pop')||t.closest('.ch')))return;
+  closePop();
+ });
+ document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&popId)closePop();});
+}
+(function(){var v=document.getElementById('ver');if(v)v.textContent=APP_VER;})();
 layout();
 CH.forEach(function(c){place(c,deskPos(c),'');});
 // ===== v4 말풍선: 업무 문구(msg) · 경과 시간 배지 · 휴식/외근 중 =====
@@ -365,19 +452,23 @@ function jNews(nowMin){
  return false;
 }
 function bubbleFor(id,v,nowMin){
- if(id==='J')return jNews(nowMin)?{txt:'뉴스 작성 중',idle:false}:{txt:'외근 중',idle:true};
- if(!v||(v.state!=='작업 중'&&v.state!=='회의 중'))return {txt:'휴식',idle:true};
+ if(id==='J')return jNews(nowMin)?{txt:'뉴스 작성 중',state:'뉴스 작성 중',idle:false,fixed:true}:{txt:'외근 중',state:'외근 중',idle:true,fixed:true};
+ if(!v||(v.state!=='작업 중'&&v.state!=='회의 중'))return {txt:'휴식',state:'대기',idle:true};
  var txt=(typeof v.msg==='string')?v.msg.trim():'';
  if(!txt)txt=v.state;
- var badge=(typeof v.since==='number'&&isFinite(v.since))?fmtElapsed(Date.now()-v.since):'';
- return {txt:txt,badge:badge,idle:false};
+ var hasSince=(typeof v.since==='number'&&isFinite(v.since));
+ var badge=hasSince?fmtElapsed(Date.now()-v.since):'';
+ return {txt:txt,state:v.state,badge:badge,idle:false,since:(hasSince&&v.since>0)?v.since:null};
 }
 function clampBubble(e){
  var b=e.querySelector('.bubble');if(!b)return;
  b.style.transform='';b.style.maxWidth='';
  var W=off.clientWidth;if(!W||!b.classList.contains('show'))return;
- var pct=parseFloat(e.style.left);if(isNaN(pct))return;
- var pad=3,center=(pct+7.5)/100*W;
+ var lv=e.style.left||'',center=NaN;
+ if(lv.indexOf('px')>-1)center=parseFloat(lv)+e.offsetWidth/2; // V7.1: 회의 좌석은 px 좌표
+ else if(lv)center=(parseFloat(lv)+7.5)/100*W;
+ if(isNaN(center))return;
+ var pad=3;
  var oR=off.getBoundingClientRect(),ox=oR.left+off.clientLeft,oy=oR.top+off.clientTop;
  var br=b.getBoundingClientRect(),top=br.top-oy,bot=br.bottom-oy;
  var leftLim=pad,rightLim=W-pad;
@@ -390,6 +481,17 @@ function clampBubble(e){
   var l=r.left-ox,rr=r.right-ox;
   if(rr<=center){if(rr+2>leftLim)leftLim=rr+2;}
   else if(l>=center){if(l-2<rightLim)rightLim=l-2;}
+ }
+ // V7.1: 이웃 말풍선과 겹치지 않게 두 말풍선 중심의 중간에서 자리를 나눈다
+ var bs=document.querySelectorAll('#office .ch .bubble.show');
+ for(var j=0;j<bs.length;j++){
+  var ob=bs[j];if(ob===b)continue;
+  var or=ob.getBoundingClientRect();
+  var ot=or.top-oy,obt=or.bottom-oy;
+  if(obt<=top+0.5||ot>=bot-0.5)continue;
+  var oc=((or.left+or.right)/2)-ox,mid=(oc+center)/2;
+  if(oc>=center){if(mid-1<rightLim)rightLim=mid-1;}
+  else{if(mid+1>leftLim)leftLim=mid+1;}
  }
  var bw=b.offsetWidth;
  if(leftLim+bw>rightLim&&rightLim-leftLim>=40){
@@ -427,14 +529,16 @@ function fitNeon(){
 }
 function place(c,pos,bubble){
  var e=document.getElementById('ch'+c.id);
- var L=pos[0]+'%',T=(typeof pos[1]==='string')?pos[1]:pos[1]+'%';
+ var L=(typeof pos[0]==='string')?pos[0]:pos[0]+'%',T=(typeof pos[1]==='string')?pos[1]:pos[1]+'%';
  var key=L+'|'+T;
  var moved=(e.dataset.pos!==key);
  e.style.left=L;e.style.top=T;e.dataset.pos=key;
  var b=e.querySelector('.bubble');
- var txt='',badge='',idle=false;
- if(typeof bubble==='string')txt=bubble;
- else if(bubble&&typeof bubble==='object'){txt=bubble.txt||'';badge=bubble.badge||'';idle=!!bubble.idle;}
+ var txt='',badge='',idle=false,state='',since=null,fixed=false;
+ if(typeof bubble==='string'){txt=bubble;state=bubble;}
+ else if(bubble&&typeof bubble==='object'){txt=bubble.txt||'';badge=bubble.badge||'';idle=!!bubble.idle;state=bubble.state||txt;since=(typeof bubble.since==='number'&&isFinite(bubble.since))?bubble.since:null;fixed=!!bubble.fixed;}
+ view[c.id]={nm:c.nm,txt:txt,state:state||txt,badge:badge||'',idle:!!idle,since:since,fixed:fixed};
+ if(popId===c.id)renderPop();
  b.querySelector('.btxt').textContent=txt;
  b.querySelector('.badge').textContent=badge||'';
  b.title=txt;
@@ -468,6 +572,14 @@ function active(){
  return out;
 }
 var NAME={S:'비서실장',D:'대리',J:'주임'};
+// V7.1: 30분 넘게 갱신이 없으면 화면에서 '대기'로 표시(주임은 고정 시간표라 제외)
+function effLive(id){
+ var v=live[NAME[id]]||{};
+ if(id==='J')return v;
+ var st=v.state,s=(typeof v.since==='number'&&isFinite(v.since))?v.since:0;
+ if(st&&st!=='대기'&&s>0&&(Date.now()-s)>STALE_MS)return {state:'대기',msg:'',since:0,stale:true};
+ return v;
+}
 function render(){
  var t=seoul(),nowMin=t[0]*60+t[1];
  document.getElementById('clock').textContent='서울 '+('0'+t[0]).slice(-2)+':'+('0'+t[1]).slice(-2)+(manual?' · 버튼 시연 중':'');
@@ -475,7 +587,7 @@ function render(){
  home();
  if(STATUS_URL){
   ['S','D'].forEach(function(id,k){
-   var c=CH.filter(function(x){return x.id===id})[0],v=live[NAME[id]]||{};
+   var c=CH.filter(function(x){return x.id===id})[0],v=effLive(id);
    var b=bubbleFor(id,v,nowMin);
    if(v.state==='작업 중')place(c,workPos(k),b);
    else if(v.state==='회의 중')place(c,seatPos(k),b);
@@ -502,10 +614,10 @@ window.addEventListener('orientationchange',relayout);
 function demo(fn,ms){clearTimeout(timer);manual=true;home();fn();timer=setTimeout(function(){manual=null;render();},ms||9000);}
 document.getElementById('b1').onclick=function(){demo(function(){
  CH.forEach(function(c){
-  if(c.id==='J'){place(c,deskPos(c),'자리 고정');return;}
+  if(c.id==='J'){place(c,frontPos(),'회의');return;} // V7.1: 주임은 테이블 앞쪽에 바짝
   if(c.id==='S'){place(c,seatPos(0),'회의');return;}
   if(c.id==='D'){place(c,seatPos(1),'회의');return;}
-  place(c,[42.5,Math.max(TABLE_TOP-9,topRowTopPct+DESK_H+0.5)],'회의');
+  place(c,deskPos(c),null); // 대표 R은 자기 자리에서 회의를 지켜본다
  });
  document.getElementById('clock').textContent='회의 소집 시연 중';
 });};
@@ -515,9 +627,9 @@ document.getElementById('b2').onclick=function(){demo(function(){
 });};
 document.getElementById('b3').onclick=function(){demo(function(){
  CH.forEach(function(c){
-  if(c.id==='J'){place(c,deskPos(c),{txt:'외근 중',idle:true});return;}
+  if(c.id==='J'){place(c,deskPos(c),{txt:'외근 중',state:'외근 중',idle:true});return;}
   if(c.id==='R'){place(c,deskPos(c),null);return;} // 대표 R은 실제 상태에도 말풍선이 없고, v5 간판과 겹치지 않게 비움
-  place(c,deskPos(c),{txt:'휴식',idle:true});
+  place(c,deskPos(c),{txt:'휴식',state:'대기',idle:true});
  });
  document.getElementById('clock').textContent='휴식 시연 중';
 },6000);};
@@ -533,16 +645,17 @@ var liveBar=document.getElementById('livebar');
 var liveText=document.getElementById('liveText');
 var refreshBtn=document.getElementById('refresh');
 function pad2(n){return ('0'+n).slice(-2);}
-function hms(){
+function hmsof(ms){
  try{
   var f=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
-  var p=f.formatToParts(new Date()),h='',m='',s='';
+  var p=f.formatToParts(new Date(ms)),h='',m='',s='';
   p.forEach(function(x){if(x.type==='hour')h=x.value;else if(x.type==='minute')m=x.value;else if(x.type==='second')s=x.value;});
   return pad2(+h%24)+':'+pad2(+m)+':'+pad2(+s);
  }catch(e){
-  var d=new Date();return pad2(d.getHours())+':'+pad2(d.getMinutes())+':'+pad2(d.getSeconds());
+  var d=new Date(ms);return pad2(d.getHours())+':'+pad2(d.getMinutes())+':'+pad2(d.getSeconds());
  }
 }
+function hms(){return hmsof(Date.now());}
 function setLive(state,t){
  liveBar.classList.remove('wait','ok','err');
  liveBar.classList.add(state);
