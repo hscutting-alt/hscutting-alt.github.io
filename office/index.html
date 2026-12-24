@@ -50,9 +50,13 @@ h1{font-size:18px;margin:6px 0}
 .desk .lbl{font-size:10px;line-height:10px;color:#f1f5f9;white-space:nowrap}
 @media (max-width:350px){.desk .lbl{font-size:9px}}
 .desk .p-cup{left:2px;top:-14px}
-.desk .p-plate{right:2px;top:-9px}
+.desk .p-plate{right:2px;top:-16px}
 .desk .p-mon{left:3px;top:-18px}
 .desk .p-mon.glow{filter:drop-shadow(0 0 3px rgba(103,232,249,.85))}
+/* ===== V7.2: 탁상 전화기 소품(4자리) ===== */
+.desk .p-phone{right:-3px;top:-16px}
+.desk .p-phone.pl{left:-3px;right:auto}
+.desk .p-phone.low{top:-3px}
 /* ===== 책꽂이(서류함) ===== */
 #cab{position:absolute;left:71%;top:2.5%;width:23%;pointer-events:none}
 #cab canvas,#cab img{display:block;width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges}
@@ -127,7 +131,7 @@ th{background:#f1f5f9}
 <div class="sub">실시간 연동판 · 도트 캐릭터 시안 · Cloudflare Workers 연결 (비서실장·대리 실시간, 주임 시간표 고정)</div>
 <div id="topbar">
  <div id="clock"></div>
- <span id="ver" title="화면 버전">V7.1</span>
+ <span id="ver" title="화면 버전">V7.2</span>
  <div id="livebar" class="wait" role="status" aria-live="polite" title="Cloudflare Workers 실시간 상태 연결">
   <span class="dot" aria-hidden="true"></span>
   <span class="txt" id="liveText">연결 확인 중…</span>
@@ -172,7 +176,7 @@ var STATUS_URL='https://ryutech-office-status.hscutting.workers.dev/status'; // 
 var POLL_MS=10000; // 실시간 상태 확인 주기(10초)
 var DUR=20; // 시간표 일정이 화면에 표시되는 길이(분)
 var J_NEWS=[[4*60+30,4*60+45],[19*60,19*60+15]]; // 주임 '뉴스 작성 중' 말풍선 시간대(분): 04:30~04:45, 19:00~19:15
-var APP_VER='V7.1'; // 화면 버전(0.1 단위) — sw.js 캐시 이름과 함께 올린다
+var APP_VER='V7.2'; // 화면 버전(0.1 단위) — sw.js 캐시 이름과 함께 올린다
 var STALE_MS=30*60*1000; // 실시간 상태가 30분을 넘겨 갱신이 없으면 화면에서 '대기'로 표시
 // 회의 중 좌석: 비서실장=테이블 왼쪽, 대리=테이블 오른쪽, 주임=테이블 앞쪽(아래)
 var MEETING={S:'left',D:'right',J:'front'};
@@ -284,6 +288,10 @@ var PLATE_ROWS=['..........','.YYYYYYYY.','.yDDDDDDy.','yYYYYYYYYy','.BBBBBBBB.'
 var PLATE_PAL={Y:'#fde047',y:'#eab308',D:'#78350f',B:'#3f3f46'};
 var MON_ROWS=['............','.KKKKKKKKKK.','.KSSSSSSSSK.','.KSllSSSSlK.','.KSSSSSSSSK.','.KSlllSSSSK.','.KSSSSSSSlK.','.KSSSSSSSSK.','.KKKKKKKKKK.','.....KK.....','...KKKKKK...'];
 var MON_PAL={K:'#334155',S:'#67e8f9',l:'#0e7490'};
+// ===== V7.2: 탁상 전화기 도트(10x10, 2배 = 20x20px) =====
+var PHONE_ROWS=['..cHHHHc..', '.cHHHHHHc.', 'HHcBBBBcHH', 'HHBBBBBBHH', '.bbbbbbba.', '.bkbkbkbb.', '.bbbbbbbb.', '.bkbkbkbb.', '.bbbbbbbb.', '..bbbbbb..'];
+var PHONE_BASE={c:'#e2e8f0',H:'#cbd5e1',B:'#334155',b:'#1e293b',k:'#f1f5f9'};
+var PHONE_PALS={R:Object.assign({},PHONE_BASE,{a:'#fbbf24'}),S:Object.assign({},PHONE_BASE,{a:'#34d399'}),D:Object.assign({},PHONE_BASE,{a:'#60a5fa'}),J:Object.assign({},PHONE_BASE,{a:'#22d3ee'})};
 var PAPER_ROWS=['...........','..WWWWWWW..','.wwwwwwwww.','.wgggggggw.','.wwwwwwwww.','.wgggggwww.','.wwwwwwwww.','...........'];
 var PAPER_PAL={W:'#e2e8f0',w:'#ffffff',g:'#94a3b8'};
 var CUPS_ROWS=['..............','..CCC....CCC..','..WWW....WWW..','..WWW....WWW..','..............'];
@@ -390,8 +398,10 @@ CH.forEach(function(c){
  var d=document.createElement('div');d.className='desk';
  d.style.left=c.desk.l+'%';
  d.innerHTML='<div class="legs"><i class="l"></i><i class="r"></i></div><div class="shadow"></div><div class="apron"><span class="lbl">'+c.nm+' 자리</span></div>';
- if(c.id==='R'){d.appendChild(makeProp(CUP_ROWS,CUP_PAL,'p-cup'));d.appendChild(makeProp(PLATE_ROWS,PLATE_PAL,'p-plate'));}
- if(c.id==='J'){d.appendChild(makeProp(MON_ROWS,MON_PAL,'p-mon glow'));}
+ if(c.id==='R'){d.appendChild(makeProp(CUP_ROWS,CUP_PAL,'p-cup'));d.appendChild(makeProp(PLATE_ROWS,PLATE_PAL,'p-plate'));d.appendChild(makeProp(PHONE_ROWS,PHONE_PALS.R,'p-phone low'));}
+ if(c.id==='S'){d.appendChild(makeProp(PHONE_ROWS,PHONE_PALS.S,'p-phone'));}
+ if(c.id==='D'){d.appendChild(makeProp(PHONE_ROWS,PHONE_PALS.D,'p-phone pl'));}
+ if(c.id==='J'){d.appendChild(makeProp(MON_ROWS,MON_PAL,'p-mon glow'));d.appendChild(makeProp(PHONE_ROWS,PHONE_PALS.J,'p-phone'));}
  off.appendChild(d);deskEl[c.id]=d;
  var e=document.createElement('div');e.className='ch';e.id='ch'+c.id;
  e.innerHTML='<div class="bubble"><span class="btxt"></span><span class="badge"></span></div><div class="face"><canvas width="16" height="16"></canvas></div><div class="nm">'+c.nm+'</div>';
