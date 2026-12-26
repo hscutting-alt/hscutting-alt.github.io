@@ -61,6 +61,9 @@ h1{font-size:18px;margin:6px 0}
 #cab{position:absolute;left:71%;top:2.5%;width:23%;pointer-events:none}
 #cab canvas,#cab img{display:block;width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges}
 #cab .cab-lbl{margin-top:1px;text-align:center;font-family:"Courier New",monospace;font-size:11px;line-height:14px;font-weight:700;color:#fff;white-space:nowrap;text-shadow:1px 1px 0 #1b1b2f,-1px 1px 0 #1b1b2f,1px -1px 0 #1b1b2f,-1px -1px 0 #1b1b2f}
+/* ===== V7.3: 세로 벽시계(오른쪽 벽 끝) ===== */
+#wclock{position:absolute;right:3px;top:50%;width:42px;height:auto;z-index:1;pointer-events:none;image-rendering:pixelated;image-rendering:crisp-edges;filter:drop-shadow(2px 3px 0 rgba(27,27,47,.28))}
+@media (min-width:460px){#wclock{width:54px}}
 /* ===== 도트 화분 ===== */
 #plant{position:absolute;left:31%;top:66%;width:32px;height:32px;line-height:0;pointer-events:none;filter:drop-shadow(2px 3px 0 rgba(27,27,47,.28))}
 #plant canvas,#plant img{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
@@ -131,7 +134,7 @@ th{background:#f1f5f9}
 <div class="sub">실시간 연동판 · 도트 캐릭터 시안 · Cloudflare Workers 연결 (비서실장·대리 실시간, 주임 시간표 고정)</div>
 <div id="topbar">
  <div id="clock"></div>
- <span id="ver" title="화면 버전">V7.2</span>
+ <span id="ver" title="화면 버전">V7.3</span>
  <div id="livebar" class="wait" role="status" aria-live="polite" title="Cloudflare Workers 실시간 상태 연결">
   <span class="dot" aria-hidden="true"></span>
   <span class="txt" id="liveText">연결 확인 중…</span>
@@ -146,6 +149,7 @@ th{background:#f1f5f9}
  </div>
  <div id="cab" role="img" aria-label="서류함 책꽂이"><img id="cabImg" alt="" width="30" height="28"><div class="cab-lbl">서류함</div></div>
  <div id="neon" role="img" aria-label="류테크 네온 간판"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="txt" aria-hidden="true"><span class="c1">류</span><span class="c2">테</span><span class="c3">크</span></span></div>
+ <canvas id="wclock" width="180" height="292" role="img" aria-label="벽시계"></canvas>
 </div>
 <div id="btns"><button id="b1">회의 소집</button><button class="b2" id="b2">뉴스 검수</button><button class="b3" id="b3">휴식</button></div>
 <div id="pop" role="dialog" aria-label="작업 상세" hidden>
@@ -176,7 +180,7 @@ var STATUS_URL='https://ryutech-office-status.hscutting.workers.dev/status'; // 
 var POLL_MS=10000; // 실시간 상태 확인 주기(10초)
 var DUR=20; // 시간표 일정이 화면에 표시되는 길이(분)
 var J_NEWS=[[4*60+30,4*60+45],[19*60,19*60+15]]; // 주임 '뉴스 작성 중' 말풍선 시간대(분): 04:30~04:45, 19:00~19:15
-var APP_VER='V7.2'; // 화면 버전(0.1 단위) — sw.js 캐시 이름과 함께 올린다
+var APP_VER='V7.3'; // 화면 버전(0.1 단위) — sw.js 캐시 이름과 함께 올린다
 var STALE_MS=30*60*1000; // 실시간 상태가 30분을 넘겨 갱신이 없으면 화면에서 '대기'로 표시
 // 회의 중 좌석: 비서실장=테이블 왼쪽, 대리=테이블 오른쪽, 주임=테이블 앞쪽(아래)
 var MEETING={S:'left',D:'right',J:'front'};
@@ -720,4 +724,28 @@ if('serviceWorker' in navigator){
   }).catch(function(){});
  });
 }
+</script>
+<script>
+// ===== V7.3: 세로 벽시계(카드 넘김, 시·분) =====
+(function(){
+
+const FONT={"0":"01110 10001 10011 10101 11001 10001 01110","1":"00100 01100 00100 00100 00100 00100 01110","2":"01110 10001 00001 00010 00100 01000 11111","3":"11110 00001 00001 01110 00001 00001 11110","4":"00010 00110 01010 10010 11111 00010 00010","5":"11111 10000 11110 00001 00001 10001 01110","6":"00110 01000 10000 11110 10001 10001 01110","7":"11111 00001 00010 00100 01000 01000 01000","8":"01110 10001 10001 01110 10001 10001 01110","9":"01110 10001 10001 01111 00001 00010 01100","S":"01111 10000 10000 01110 00001 00001 11110","E":"11111 10000 10000 11110 10000 10000 11111","O":"01110 10001 10001 10001 10001 10001 01110","U":"10001 10001 10001 10001 10001 10001 01110","L":"10000 10000 10000 10000 10000 10000 11111","A":"01110 10001 10001 11111 10001 10001 10001","T":"11111 00100 00100 00100 00100 00100 00100"},PAL=["#0f1115","#1c1f26","#2a2e37","#f3f0e6","#05060a","#f5b301","#6b7280","#3a3f4b"];
+function glyph(R,ch,x,y,w,h,from,to,color){ const g=FONT[ch]; if(!g)return; const rows=g.split(' '); const px=w*0.64/5, py=h*0.64/7, ox=x+w*0.18, oy=y+h*0.18; for(let r=0;r<7;r++)for(let c=0;c<5;c++){ if(rows[r][c]!=='1')continue; const a=Math.max(oy+r*py,from), b=Math.min(oy+(r+1)*py,to); if(b>a)R(ox+c*px,a,Math.ceil(px),b-a,color);} }
+function flap(R,ch,x,y,w,h,half,s){ const mid=y+h/2, hh=h/2*s; const top=half==='top'?mid-hh:mid; R(x,top,w,hh,half==='top'?2:1); const g=FONT[ch]; if(!g||s<=0)return; const rows=g.split(' '); const px=w*0.64/5, py=h*0.64/7, ox=x+w*0.18, oy=y+h*0.18; for(let r=0;r<7;r++)for(let c=0;c<5;c++){ if(rows[r][c]!=='1')continue; let a=oy+r*py,b=a+py; if(half==='top'){a=Math.min(a,mid);b=Math.min(b,mid);}else{a=Math.max(a,mid);b=Math.max(b,mid);} if(b>a)R(ox+c*px,mid+(a-mid)*s,Math.ceil(px),(b-a)*s,3);} }
+function card(R,x,y,w,h,a,b,p){ const mid=y+h/2; R(x-2,y-2,w+4,h+4,4); if(a===b||p>=1){flap(R,b,x,y,w,h,'top',1);flap(R,b,x,y,w,h,'bot',1);} else { flap(R,b,x,y,w,h,'top',1); flap(R,a,x,y,w,h,'bot',1); if(p<0.5)flap(R,a,x,y,w,h,'top',1-2*p); else flap(R,b,x,y,w,h,'bot',2*p-1);} R(x-2,mid-1,w+4,3,4); R(x-4,mid-5,4,10,6); R(x+w,mid-5,4,10,6); }
+function board(R,now,prev,p){ R(0,0,180,292,0); R(6,6,168,280,7); R(10,10,160,272,0);
+ const ys=[22,154]; for(let i=0;i<4;i++){const col=i%2,row=i>>1; card(R,22+col*72,ys[row],64,108,prev[i],now[i],p[i]??1);}
+ for(const cy of [142]){R(76,cy-4,9,9,3);R(95,cy-4,9,9,3);} }
+ var cv=document.getElementById('wclock');if(!cv)return;var x=cv.getContext('2d');
+ function R(a,b,w,h,c){x.fillStyle=PAL[c];x.fillRect(a,b,w,h);}
+ function now(){return new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date()).replace(/:/g,'').slice(0,4).split('');}
+ var cur=now(),busy=false;
+ function paint(){board(R,cur,cur,[1,1,1,1]);}
+ function step(){var goal=now();if(cur.join('')===goal.join('')){busy=false;paint();return;}
+  var next=cur.map(function(c,i){return c===goal[i]?c:String((+c+1)%10);}),t0=Date.now();
+  var timer=setInterval(function(){var p=Math.min(1,(Date.now()-t0)/160);board(R,next,cur,cur.map(function(c,i){return c===next[i]?1:p;}));if(p>=1){clearInterval(timer);cur=next;step();}},30);}
+ paint();
+ setInterval(function(){if(busy)return;busy=true;step();},1000);
+ document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&!busy)paint();});
+})();
 </script></body></html>

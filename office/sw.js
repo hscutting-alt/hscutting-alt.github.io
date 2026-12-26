@@ -1,4 +1,4 @@
-const CACHE = 'ryutech-office-v7.2';
+const CACHE = 'ryutech-office-v7.3';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
