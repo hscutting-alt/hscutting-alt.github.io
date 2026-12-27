@@ -62,7 +62,7 @@ h1{font-size:18px;margin:6px 0}
 #cab canvas,#cab img{display:block;width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges}
 #cab .cab-lbl{margin-top:1px;text-align:center;font-family:"Courier New",monospace;font-size:11px;line-height:14px;font-weight:700;color:#fff;white-space:nowrap;text-shadow:1px 1px 0 #1b1b2f,-1px 1px 0 #1b1b2f,1px -1px 0 #1b1b2f,-1px -1px 0 #1b1b2f}
 /* ===== V7.3: 세로 벽시계(오른쪽 벽 끝) ===== */
-#wclock{position:absolute;right:3px;top:45%;width:42px;height:auto;z-index:1;pointer-events:none;image-rendering:pixelated;image-rendering:crisp-edges;filter:drop-shadow(2px 3px 0 rgba(27,27,47,.28))}
+#wclock{position:absolute;right:3px;top:42%;transform:translateY(-4.8611%);width:42px;height:auto;z-index:1;pointer-events:none;image-rendering:pixelated;image-rendering:crisp-edges;filter:drop-shadow(2px 3px 0 rgba(27,27,47,.28))}
 @media (min-width:460px){#wclock{width:54px}}
 /* ===== 도트 화분 ===== */
 #plant{position:absolute;left:31%;top:66%;width:32px;height:32px;line-height:0;pointer-events:none;filter:drop-shadow(2px 3px 0 rgba(27,27,47,.28))}
@@ -134,7 +134,7 @@ th{background:#f1f5f9}
 <div class="sub">실시간 연동판 · 도트 캐릭터 시안 · Cloudflare Workers 연결 (비서실장·대리 실시간, 주임 시간표 고정)</div>
 <div id="topbar">
  <div id="clock"></div>
- <span id="ver" title="화면 버전">V7.4</span>
+ <span id="ver" title="화면 버전">V7.5</span>
  <div id="livebar" class="wait" role="status" aria-live="polite" title="Cloudflare Workers 실시간 상태 연결">
   <span class="dot" aria-hidden="true"></span>
   <span class="txt" id="liveText">연결 확인 중…</span>
@@ -180,7 +180,7 @@ var STATUS_URL='https://ryutech-office-status.hscutting.workers.dev/status'; // 
 var POLL_MS=10000; // 실시간 상태 확인 주기(10초)
 var DUR=20; // 시간표 일정이 화면에 표시되는 길이(분)
 var J_NEWS=[[4*60+30,4*60+45],[19*60,19*60+15]]; // 주임 '뉴스 작성 중' 말풍선 시간대(분): 04:30~04:45, 19:00~19:15
-var APP_VER='V7.4'; // 화면 버전(0.1 단위) — sw.js 캐시 이름과 함께 올린다
+var APP_VER='V7.5'; // 화면 버전(0.1 단위) — sw.js 캐시 이름과 함께 올린다
 var STALE_MS=30*60*1000; // 실시간 상태가 30분을 넘겨 갱신이 없으면 화면에서 '대기'로 표시
 // 회의 중 좌석: 비서실장=테이블 왼쪽, 대리=테이블 오른쪽, 주임=테이블 앞쪽(아래)
 var MEETING={S:'left',D:'right',J:'front'};
