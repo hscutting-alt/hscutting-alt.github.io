@@ -133,10 +133,10 @@ td,th{padding:6px;border-bottom:1px solid #e5e7eb;text-align:left}
 th{background:#f1f5f9}
 </style></head><body>
 <h1>류테크 AI 가상 사무실</h1>
-<div class="sub">실시간 연동판 · 도트 캐릭터 시안 · Cloudflare Workers 연결 (비서실장·대리 실시간, 주임 시간표 고정)</div>
+<div class="sub">실시간 연동판 · 도트 캐릭터 시안 · Cloudflare Workers 연결 (비서실장·대리·사원 실시간)</div>
 <div id="topbar">
  <div id="clock"></div>
- <span id="ver" title="화면 버전">V7.7</span>
+ <span id="ver" title="화면 버전">V7.8</span>
  <div id="livebar" class="wait" role="status" aria-live="polite" title="Cloudflare Workers 실시간 상태 연결">
   <span class="dot" aria-hidden="true"></span>
   <span class="txt" id="liveText">연결 확인 중…</span>
@@ -167,24 +167,21 @@ var CH=[
  {id:'R',nm:'대표 R',em:'👑',desk:{l:6,row:'top'}},
  {id:'S',nm:'비서실장',em:'📋',desk:{l:6,row:'bot'}},
  {id:'D',nm:'대리',em:'🧑‍💼',desk:{l:72,row:'bot'}},
- {id:'J',nm:'주임',em:'💎',desk:{l:39,row:'top'}}  // 주임: 평소 책상, 매시 :00·:30부터 2분은 회의석
+ {id:'J',nm:'사원',em:'💎',desk:{l:39,row:'top'}}  // 사원: 평소 책상, 회의 중일 때만 테이블 앞쪽
 ];
 // 시간표(서울 시각, 24시간): 시, 분, 담당, 내용, 어디로(desk/table/cab), 말풍선
 var SCH=[
- {h:4,m:30,who:'J',txt:'주임 자료조사(책상 고정)',to:'desk',say:'자료조사 중'},
  {h:6,m:0,who:'D',txt:'대리 뉴스 검수 + 시트 줄',to:'cab',say:'검수 중'},
  {h:6,m:50,who:'S',txt:'비서실장 준비',to:'desk',say:'준비 중'},
  {h:7,m:0,who:'S',txt:'비서실장 메일 발송',to:'cab',say:'발송 중'},
- {h:19,m:0,who:'J',txt:'주임 AI 뉴스 자료조사(책상 고정)',to:'desk',say:'자료조사 중'},
  {h:20,m:0,who:'D',txt:'대리 AI 뉴스 검수',to:'cab',say:'검수 중'}
 ];
 var STATUS_URL='https://ryutech-office-status.hscutting.workers.dev/status'; // Cloudflare Workers 실시간 상태 URL
 var POLL_MS=10000; // 실시간 상태 확인 주기(10초)
 var DUR=20; // 시간표 일정이 화면에 표시되는 길이(분)
-var J_MEET_MIN=2; // V7.7: 주임이 매시 :00·:30부터 회의석(테이블 앞)에 머무는 시간(분) — :00~:01, :30~:31
-var APP_VER='V7.7'; // 화면 버전(0.1 단위) — sw.js 캐시 이름과 함께 올린다
+var APP_VER='V7.8'; // 화면 버전(0.1 단위) — sw.js 캐시 이름과 함께 올린다
 var STALE_MS=30*60*1000; // 실시간 상태가 30분을 넘겨 갱신이 없으면 화면에서 '대기'로 표시
-// 회의 중 좌석: 비서실장=테이블 왼쪽, 대리=테이블 오른쪽, 주임=테이블 앞쪽(아래)
+// 회의 중 좌석: 비서실장=테이블 왼쪽, 대리=테이블 오른쪽, 사원=테이블 앞쪽(아래)
 var MEETING={S:'left',D:'right',J:'front'};
 var SEAT_PAD=3; // 회의 좌석과 테이블 사이 최소 여백(px)
 // ===== 아래는 건드리지 않아도 됩니다 =====
@@ -192,7 +189,7 @@ var TABLE_TOP=42; // 회의 테이블 윗변(%) — CSS #table top과 같은 값
 var TABLE_LEFT=30,TABLE_W=37,TABLE_H=20; // CSS #table left/width/height(%)와 같은 값
 var WORK_L=[68,83]; // 서류함(책꽂이) 앞 작업 자리: 비서실장, 대리 (왼쪽 %)
 var seatL={S:0,D:0,J:0}; // layout()이 계산: 회의 좌석 캐릭터 왼쪽 좌표(px)
-var frontTopPx=0; // layout()이 계산: 주임 앞쪽 좌석 윗변(px)
+var frontTopPx=0; // layout()이 계산: 사원 앞쪽 좌석 윗변(px)
 var tableLeftPx=0,tableRightPx=0,tableBottomPx=0; // layout()이 계산: 회의 테이블 경계(px)
 var BOTTOM_ROW_TOP=80; // 아랫줄 책상 윗변(%)
 var TOP_ROW_MIN=14; // 윗줄 책상 최소 윗변(%) — 말풍선이 위로 잘리지 않는 선에서 최대한 위로
@@ -365,7 +362,7 @@ function seatPos(k){
  var id=(k===0?'S':'D');
  return [(Math.round(seatL[id]*10)/10)+'px',seatTopPct];
 }
-function frontPos(){return [(Math.round(seatL.J*10)/10)+'px',frontTopPx+'px'];} // 주임: 테이블 앞쪽(아래)
+function frontPos(){return [(Math.round(seatL.J*10)/10)+'px',frontTopPx+'px'];} // 사원: 테이블 앞쪽(아래)
 function layout(){
  var H=off.clientHeight;if(!H)return;
  var W=off.clientWidth;if(!W)return;
@@ -454,7 +451,7 @@ if(popEl){
 (function(){var v=document.getElementById('ver');if(v)v.textContent=APP_VER;})();
 layout();
 CH.forEach(function(c){place(c,deskPos(c),'');});
-// ===== v4 말풍선: 업무 문구(msg) · 경과 시간 배지 · 휴식/자료조사 중 =====
+// ===== v4 말풍선: 업무 문구(msg) · 경과 시간 배지 · 휴식 =====
 function fmtElapsed(ms){
  if(!(ms>0))ms=0;
  var m=Math.floor(ms/60000);
@@ -464,7 +461,6 @@ function fmtElapsed(ms){
  return h+'시간 '+mm+'분';
 }
 function bubbleFor(id,v,nowMin){
- if(id==='J')return {txt:'자료조사 중',state:'자료조사 중',idle:false,fixed:true}; // V7.7: 주임 말풍선은 상시 '자료조사 중'
  if(!v||(v.state!=='작업 중'&&v.state!=='회의 중'))return {txt:'휴식',state:'대기',idle:true};
  var txt=(typeof v.msg==='string')?v.msg.trim():'';
  if(!txt)txt=v.state;
@@ -566,10 +562,9 @@ function place(c,pos,bubble){
  fitNeon();
 }
 function home(){
- var t=seoul(),nowMin=t[0]*60+t[1],jm=jMeeting();
+ var t=seoul(),nowMin=t[0]*60+t[1];
  CH.forEach(function(c){
   if(c.id==='R'){place(c,deskPos(c),null);return;}
-  if(c.id==='J'){place(c,jm?frontPos():deskPos(c),bubbleFor(c.id,null,nowMin));return;} // V7.7: :00·:30부터 2분은 회의석
   place(c,deskPos(c),bubbleFor(c.id,null,nowMin));
  });
 }
@@ -579,18 +574,15 @@ function seoul(){
  var p=f.formatToParts(new Date());var h=+p.find(function(x){return x.type==='hour'}).value%24,m=+p.find(function(x){return x.type==='minute'}).value;
  return [h,m];
 }
-// V7.7: 주임 회의석 이동 판정 — 브라우저 시계(서울)만 사용(네트워크·Worker·KV 0)
-function jMeeting(){return (seoul()[1]%30)<J_MEET_MIN;}
 function active(){
  var t=seoul(),now=t[0]*60+t[1],out=[];
  SCH.forEach(function(s){var st=s.h*60+s.m;if(now>=st&&now<st+DUR)out.push(s)});
  return out;
 }
-var NAME={S:'비서실장',D:'대리',J:'주임'};
-// V7.1: 30분 넘게 갱신이 없으면 화면에서 '대기'로 표시(주임은 고정 시간표라 제외)
+var NAME={S:'비서실장',D:'대리',J:'사원'};
+// V7.1: 30분 넘게 갱신이 없으면 화면에서 '대기'로 표시
 function effLive(id){
  var v=live[NAME[id]]||{};
- if(id==='J')return v;
  var st=v.state,s=(typeof v.since==='number'&&isFinite(v.since))?v.since:0;
  if(st&&st!=='대기'&&s>0&&(Date.now()-s)>STALE_MS)return {state:'대기',msg:'',since:0,stale:true};
  return v;
@@ -601,18 +593,17 @@ function render(){
  if(manual)return;
  home();
  if(STATUS_URL){
-  ['S','D'].forEach(function(id,k){
+  ['S','D','J'].forEach(function(id){
    var c=CH.filter(function(x){return x.id===id})[0],v=effLive(id);
    var b=bubbleFor(id,v,nowMin);
-   if(v.state==='작업 중')place(c,workPos(k),b);
-   else if(v.state==='회의 중')place(c,seatPos(k),b);
+   if(v.state==='작업 중')place(c,id==='J'?deskPos(c):workPos(id==='S'?0:1),b); // V7.8: 사원은 서류함 앞 작업 자리(2곳)가 없어 자기 책상에서 작업 중 표시
+   else if(v.state==='회의 중')place(c,id==='J'?frontPos():seatPos(id==='S'?0:1),b);
    else place(c,deskPos(c),b);
   });
   return;
  }
  active().forEach(function(s){
   var c=CH.filter(function(x){return x.id===s.who})[0];
-  if(s.who==='J'){place(c,jMeeting()?frontPos():deskPos(c),s.say);return;}
   if(s.to==='desk'){place(c,deskPos(c),s.say);}
   else if(s.to==='cab'){place(c,workPos(s.who==='S'?0:1),s.say);}
   else{place(c,seatPos(s.who==='S'?0:1),s.say);}
@@ -630,7 +621,7 @@ window.addEventListener('orientationchange',relayout);
 function demo(fn,ms){clearTimeout(timer);manual=true;home();fn();timer=setTimeout(function(){manual=null;render();},ms||9000);}
 document.getElementById('b1').onclick=function(){demo(function(){
  CH.forEach(function(c){
-  if(c.id==='J'){place(c,frontPos(),bubbleFor('J',null,0));return;} // V7.1: 주임은 테이블 앞쪽에 바짝, V7.7: 말풍선은 상시 '자료조사 중'
+  if(c.id==='J'){place(c,frontPos(),'회의');return;} // V7.8: 사원은 테이블 앞쪽 자리
   if(c.id==='S'){place(c,seatPos(0),'회의');return;}
   if(c.id==='D'){place(c,seatPos(1),'회의');return;}
   place(c,deskPos(c),null); // 대표 R은 자기 자리에서 회의를 지켜본다
@@ -643,7 +634,6 @@ document.getElementById('b2').onclick=function(){demo(function(){
 });};
 document.getElementById('b3').onclick=function(){demo(function(){
  CH.forEach(function(c){
-  if(c.id==='J'){place(c,deskPos(c),bubbleFor('J',null,0));return;} // V7.7: 주임 말풍선은 상시 '자료조사 중'
   if(c.id==='R'){place(c,deskPos(c),null);return;} // 대표 R은 실제 상태에도 말풍선이 없고, v5 간판과 겹치지 않게 비움
   place(c,deskPos(c),{txt:'휴식',state:'대기',idle:true});
  });
@@ -654,8 +644,6 @@ SCH.forEach(function(s){
  var r=tb.insertRow();r.insertCell().textContent=('0'+s.h).slice(-2)+':'+('0'+s.m).slice(-2);
  r.insertCell().textContent=CH.filter(function(x){return x.id===s.who})[0].nm;r.insertCell().textContent=s.txt;
 });
-// V7.7: 주임 30분 회의석 이동 안내 줄
-(function(){var r=tb.insertRow();r.insertCell().textContent='매시 :00·:30';r.insertCell().textContent='주임';r.insertCell().textContent='회의석 자료조사(2분 뒤 책상 복귀)';})();
 // ===== 실시간 상태 연결(10초마다) + 상태 표시줄 =====
 var live={};
 var pullSeq=0;
@@ -712,9 +700,6 @@ document.addEventListener('visibilitychange',function(){
  if(document.visibilityState==='visible'){verifyPixImgs();redrawChars();pull();render();}
 });
 render();setInterval(render,30000);
-// V7.7: 주임 30분 회의석 이동 — 1초마다 로컬 시계만 확인(추가 fetch 없음)
-var jMeetOn=jMeeting();
-setInterval(function(){var on=jMeeting();if(on===jMeetOn)return;jMeetOn=on;if(!manual)render();},1000);
 if(STATUS_URL){pull();setInterval(pull,POLL_MS);}
 // ===== PWA 서비스워커 자동 업데이트 =====
 if('serviceWorker' in navigator){
