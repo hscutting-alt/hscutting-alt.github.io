@@ -76,11 +76,13 @@ h1{font-size:18px;margin:6px 0}
 .noanim .ch{transition:none}
 .ch .face{width:48px;height:48px;margin:auto;line-height:0}
 .ch .face canvas{width:48px;height:48px;image-rendering:pixelated;image-rendering:crisp-edges}
-.ch .nm{font-size:11px;font-weight:700;line-height:12px;margin-top:1px;padding:0 4px;border-radius:3px;background:rgba(15,23,42,.80);box-shadow:0 0 0 1px rgba(11,16,32,.75);font-family:"Courier New",monospace;color:#fff;white-space:nowrap;text-shadow:1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000,0 1px 0 #000,0 -1px 0 #000,1px 0 0 #000,-1px 0 0 #000}
+.ch .nm{display:flex;align-items:center;justify-content:center;height:15px;font-size:11px;font-weight:700;line-height:12px;margin-top:1px;padding:0 4px;border-radius:3px;background:rgba(15,23,42,.80);box-shadow:0 0 0 1px rgba(11,16,32,.75);font-family:"Courier New",monospace;color:#fff;white-space:nowrap;text-shadow:1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000,0 1px 0 #000,0 -1px 0 #000,1px 0 0 #000,-1px 0 0 #000}
 .ch .bubble{display:flex;align-items:center;justify-content:center;gap:4px;width:max-content;max-width:200px;font-size:12px;font-family:"Courier New",monospace;background:#111;color:#fff;border:2px solid #fff;border-radius:6px;padding:1px 6px;margin:0 0 2px;height:19px;line-height:13px;white-space:nowrap;visibility:hidden}
 .ch .bubble.show{visibility:visible}
-.ch .bubble .btxt{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ch .nm .nmt{display:block;transform:translateY(1.25px)}
+.ch .bubble .btxt{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:15px;transform:translateY(1.25px)}
 .ch .bubble .badge{display:none;flex:none;font-size:11px;font-weight:700;line-height:13px;padding:0 4px;border-radius:3px;background:#fde047;color:#1b1b2f;white-space:nowrap}
+.ch .bubble .badge .bdt{display:block;transform:translateY(1.25px)}
 .ch .bubble.has-badge .badge{display:block}
 .ch .bubble.idle{background:#eef2f7;color:#475569;border-color:#94a3b8;font-weight:400}
 .ch.walk .face{animation:hop .5s infinite alternate}
@@ -134,7 +136,7 @@ th{background:#f1f5f9}
 <div class="sub">실시간 연동판 · 도트 캐릭터 시안 · Cloudflare Workers 연결 (비서실장·대리 실시간, 주임 시간표 고정)</div>
 <div id="topbar">
  <div id="clock"></div>
- <span id="ver" title="화면 버전">V7.6</span>
+ <span id="ver" title="화면 버전">V7.7</span>
  <div id="livebar" class="wait" role="status" aria-live="polite" title="Cloudflare Workers 실시간 상태 연결">
   <span class="dot" aria-hidden="true"></span>
   <span class="txt" id="liveText">연결 확인 중…</span>
@@ -165,22 +167,22 @@ var CH=[
  {id:'R',nm:'대표 R',em:'👑',desk:{l:6,row:'top'}},
  {id:'S',nm:'비서실장',em:'📋',desk:{l:6,row:'bot'}},
  {id:'D',nm:'대리',em:'🧑‍💼',desk:{l:72,row:'bot'}},
- {id:'J',nm:'주임',em:'💎',desk:{l:39,row:'top'}}  // 주임은 항상 책상에 고정
+ {id:'J',nm:'주임',em:'💎',desk:{l:39,row:'top'}}  // 주임: 평소 책상, 매시 :00·:30부터 2분은 회의석
 ];
 // 시간표(서울 시각, 24시간): 시, 분, 담당, 내용, 어디로(desk/table/cab), 말풍선
 var SCH=[
- {h:4,m:30,who:'J',txt:'주임 뉴스 작성(책상 고정)',to:'desk',say:'뉴스 작성 중'},
+ {h:4,m:30,who:'J',txt:'주임 자료조사(책상 고정)',to:'desk',say:'자료조사 중'},
  {h:6,m:0,who:'D',txt:'대리 뉴스 검수 + 시트 줄',to:'cab',say:'검수 중'},
  {h:6,m:50,who:'S',txt:'비서실장 준비',to:'desk',say:'준비 중'},
  {h:7,m:0,who:'S',txt:'비서실장 메일 발송',to:'cab',say:'발송 중'},
- {h:19,m:0,who:'J',txt:'주임 AI 뉴스(책상 고정)',to:'desk',say:'뉴스 작성 중'},
+ {h:19,m:0,who:'J',txt:'주임 AI 뉴스 자료조사(책상 고정)',to:'desk',say:'자료조사 중'},
  {h:20,m:0,who:'D',txt:'대리 AI 뉴스 검수',to:'cab',say:'검수 중'}
 ];
 var STATUS_URL='https://ryutech-office-status.hscutting.workers.dev/status'; // Cloudflare Workers 실시간 상태 URL
 var POLL_MS=10000; // 실시간 상태 확인 주기(10초)
 var DUR=20; // 시간표 일정이 화면에 표시되는 길이(분)
-var J_NEWS=[[4*60+30,4*60+45],[19*60,19*60+15]]; // 주임 '뉴스 작성 중' 말풍선 시간대(분): 04:30~04:45, 19:00~19:15
-var APP_VER='V7.6'; // 화면 버전(0.1 단위) — sw.js 캐시 이름과 함께 올린다
+var J_MEET_MIN=2; // V7.7: 주임이 매시 :00·:30부터 회의석(테이블 앞)에 머무는 시간(분) — :00~:01, :30~:31
+var APP_VER='V7.7'; // 화면 버전(0.1 단위) — sw.js 캐시 이름과 함께 올린다
 var STALE_MS=30*60*1000; // 실시간 상태가 30분을 넘겨 갱신이 없으면 화면에서 '대기'로 표시
 // 회의 중 좌석: 비서실장=테이블 왼쪽, 대리=테이블 오른쪽, 주임=테이블 앞쪽(아래)
 var MEETING={S:'left',D:'right',J:'front'};
@@ -345,11 +347,11 @@ function redrawChars(){
  CH.forEach(function(c){var e=document.getElementById('ch'+c.id);drawSprite(c,(e&&e.classList.contains('walk')&&tick%2)?1:0);});
 }
 setInterval(redrawChars,250);
-// 캐릭터 높이: 말풍선(숨김 19+2) + 얼굴(48) + 이름(1+12) = 82px (고정 px)
+// 캐릭터 높이: 말풍선(숨김 19+2) + 얼굴(48) + 이름(1+15, V7.7) = 85px (고정 px)
 // 책상 아래 'OO 자리' 글자 영역: 16px, 그 위로 이름표와 9px 간격을 두고 캐릭터를 세운다.
 var WALK_MS=3200; // 걷는 시간(ms) — CSS transition 3.2s와 같은 값
 var DESK_H=15; // 책상 높이(%)
-var CHAR_BLOCK_H=82;
+var CHAR_BLOCK_H=85;
 var DESK_LABEL_H=16;
 var NAME_GAP=9;
 function deskTopPct(c){return c.desk.row==='top'?topRowTopPct:BOTTOM_ROW_TOP;}
@@ -408,7 +410,7 @@ CH.forEach(function(c){
  if(c.id==='J'){d.appendChild(makeProp(MON_ROWS,MON_PAL,'p-mon glow'));d.appendChild(makeProp(PHONE_ROWS,PHONE_PALS.J,'p-phone'));}
  off.appendChild(d);deskEl[c.id]=d;
  var e=document.createElement('div');e.className='ch';e.id='ch'+c.id;
- e.innerHTML='<div class="bubble"><span class="btxt"></span><span class="badge"></span></div><div class="face"><canvas width="16" height="16"></canvas></div><div class="nm">'+c.nm+'</div>';
+ e.innerHTML='<div class="bubble"><span class="btxt"></span><span class="badge"><span class="bdt"></span></span></div><div class="face"><canvas width="16" height="16"></canvas></div><div class="nm"><span class="nmt">'+c.nm+'</span></div>';
  e.addEventListener('transitionend',function(ev){if(ev.target!==e)return;clampBubble(e);fitNeon();});
  if(c.id!=='R'){
   e.setAttribute('role','button');e.tabIndex=0;e.setAttribute('aria-label',c.nm+' 상태 자세히 보기');
@@ -452,7 +454,7 @@ if(popEl){
 (function(){var v=document.getElementById('ver');if(v)v.textContent=APP_VER;})();
 layout();
 CH.forEach(function(c){place(c,deskPos(c),'');});
-// ===== v4 말풍선: 업무 문구(msg) · 경과 시간 배지 · 휴식/외근 중 =====
+// ===== v4 말풍선: 업무 문구(msg) · 경과 시간 배지 · 휴식/자료조사 중 =====
 function fmtElapsed(ms){
  if(!(ms>0))ms=0;
  var m=Math.floor(ms/60000);
@@ -461,12 +463,8 @@ function fmtElapsed(ms){
  var h=Math.floor(m/60),mm=m%60;
  return h+'시간 '+mm+'분';
 }
-function jNews(nowMin){
- for(var i=0;i<J_NEWS.length;i++){if(nowMin>=J_NEWS[i][0]&&nowMin<J_NEWS[i][1])return true;}
- return false;
-}
 function bubbleFor(id,v,nowMin){
- if(id==='J')return jNews(nowMin)?{txt:'뉴스 작성 중',state:'뉴스 작성 중',idle:false,fixed:true}:{txt:'외근 중',state:'외근 중',idle:true,fixed:true};
+ if(id==='J')return {txt:'자료조사 중',state:'자료조사 중',idle:false,fixed:true}; // V7.7: 주임 말풍선은 상시 '자료조사 중'
  if(!v||(v.state!=='작업 중'&&v.state!=='회의 중'))return {txt:'휴식',state:'대기',idle:true};
  var txt=(typeof v.msg==='string')?v.msg.trim():'';
  if(!txt)txt=v.state;
@@ -553,8 +551,8 @@ function place(c,pos,bubble){
  else if(bubble&&typeof bubble==='object'){txt=bubble.txt||'';badge=bubble.badge||'';idle=!!bubble.idle;state=bubble.state||txt;since=(typeof bubble.since==='number'&&isFinite(bubble.since))?bubble.since:null;fixed=!!bubble.fixed;}
  view[c.id]={nm:c.nm,txt:txt,state:state||txt,badge:badge||'',idle:!!idle,since:since,fixed:fixed};
  if(popId===c.id)renderPop();
- b.querySelector('.btxt').textContent=txt;
- b.querySelector('.badge').textContent=badge||'';
+ var btEl=b.querySelector('.btxt'),bdEl=b.querySelector('.badge .bdt');
+ btEl.textContent=txt;bdEl.textContent=badge||'';
  b.title=txt;
  b.classList.toggle('has-badge',!!(txt&&badge));
  b.classList.toggle('idle',!!(txt&&idle));
@@ -568,9 +566,10 @@ function place(c,pos,bubble){
  fitNeon();
 }
 function home(){
- var t=seoul(),nowMin=t[0]*60+t[1];
+ var t=seoul(),nowMin=t[0]*60+t[1],jm=jMeeting();
  CH.forEach(function(c){
   if(c.id==='R'){place(c,deskPos(c),null);return;}
+  if(c.id==='J'){place(c,jm?frontPos():deskPos(c),bubbleFor(c.id,null,nowMin));return;} // V7.7: :00·:30부터 2분은 회의석
   place(c,deskPos(c),bubbleFor(c.id,null,nowMin));
  });
 }
@@ -580,6 +579,8 @@ function seoul(){
  var p=f.formatToParts(new Date());var h=+p.find(function(x){return x.type==='hour'}).value%24,m=+p.find(function(x){return x.type==='minute'}).value;
  return [h,m];
 }
+// V7.7: 주임 회의석 이동 판정 — 브라우저 시계(서울)만 사용(네트워크·Worker·KV 0)
+function jMeeting(){return (seoul()[1]%30)<J_MEET_MIN;}
 function active(){
  var t=seoul(),now=t[0]*60+t[1],out=[];
  SCH.forEach(function(s){var st=s.h*60+s.m;if(now>=st&&now<st+DUR)out.push(s)});
@@ -611,7 +612,8 @@ function render(){
  }
  active().forEach(function(s){
   var c=CH.filter(function(x){return x.id===s.who})[0];
-  if(s.who==='J'||s.to==='desk'){place(c,deskPos(c),s.say);}
+  if(s.who==='J'){place(c,jMeeting()?frontPos():deskPos(c),s.say);return;}
+  if(s.to==='desk'){place(c,deskPos(c),s.say);}
   else if(s.to==='cab'){place(c,workPos(s.who==='S'?0:1),s.say);}
   else{place(c,seatPos(s.who==='S'?0:1),s.say);}
  });
@@ -628,7 +630,7 @@ window.addEventListener('orientationchange',relayout);
 function demo(fn,ms){clearTimeout(timer);manual=true;home();fn();timer=setTimeout(function(){manual=null;render();},ms||9000);}
 document.getElementById('b1').onclick=function(){demo(function(){
  CH.forEach(function(c){
-  if(c.id==='J'){place(c,frontPos(),'회의');return;} // V7.1: 주임은 테이블 앞쪽에 바짝
+  if(c.id==='J'){place(c,frontPos(),bubbleFor('J',null,0));return;} // V7.1: 주임은 테이블 앞쪽에 바짝, V7.7: 말풍선은 상시 '자료조사 중'
   if(c.id==='S'){place(c,seatPos(0),'회의');return;}
   if(c.id==='D'){place(c,seatPos(1),'회의');return;}
   place(c,deskPos(c),null); // 대표 R은 자기 자리에서 회의를 지켜본다
@@ -641,7 +643,7 @@ document.getElementById('b2').onclick=function(){demo(function(){
 });};
 document.getElementById('b3').onclick=function(){demo(function(){
  CH.forEach(function(c){
-  if(c.id==='J'){place(c,deskPos(c),{txt:'외근 중',state:'외근 중',idle:true});return;}
+  if(c.id==='J'){place(c,deskPos(c),bubbleFor('J',null,0));return;} // V7.7: 주임 말풍선은 상시 '자료조사 중'
   if(c.id==='R'){place(c,deskPos(c),null);return;} // 대표 R은 실제 상태에도 말풍선이 없고, v5 간판과 겹치지 않게 비움
   place(c,deskPos(c),{txt:'휴식',state:'대기',idle:true});
  });
@@ -652,6 +654,8 @@ SCH.forEach(function(s){
  var r=tb.insertRow();r.insertCell().textContent=('0'+s.h).slice(-2)+':'+('0'+s.m).slice(-2);
  r.insertCell().textContent=CH.filter(function(x){return x.id===s.who})[0].nm;r.insertCell().textContent=s.txt;
 });
+// V7.7: 주임 30분 회의석 이동 안내 줄
+(function(){var r=tb.insertRow();r.insertCell().textContent='매시 :00·:30';r.insertCell().textContent='주임';r.insertCell().textContent='회의석 자료조사(2분 뒤 책상 복귀)';})();
 // ===== 실시간 상태 연결(10초마다) + 상태 표시줄 =====
 var live={};
 var pullSeq=0;
@@ -708,6 +712,9 @@ document.addEventListener('visibilitychange',function(){
  if(document.visibilityState==='visible'){verifyPixImgs();redrawChars();pull();render();}
 });
 render();setInterval(render,30000);
+// V7.7: 주임 30분 회의석 이동 — 1초마다 로컬 시계만 확인(추가 fetch 없음)
+var jMeetOn=jMeeting();
+setInterval(function(){var on=jMeeting();if(on===jMeetOn)return;jMeetOn=on;if(!manual)render();},1000);
 if(STATUS_URL){pull();setInterval(pull,POLL_MS);}
 // ===== PWA 서비스워커 자동 업데이트 =====
 if('serviceWorker' in navigator){
@@ -736,7 +743,7 @@ function card(R,x,y,w,h,a,b,p,col){ const mid=y+h/2; R(x-2,y-2,w+4,h+4,4); if(a=
 function board(R,now,prev,p,sec,sp,q){ R(0,0,180,292,0); R(6,6,168,280,7); R(10,10,160,272,0);
  const ys=[18,122]; for(let i=0;i<4;i++){const col=i%2,row=i>>1; card(R,22+col*72,ys[row],64,90,prev[i],now[i],p[i]??1);}
  R(76,111,9,9,3);R(95,111,9,9,3);
- for(let i=0;i<2;i++)card(R,44+i*50,220,42,54,sp[i],sec[i],sp[i]===sec[i]?1:q,5); }
+ for(let i=0;i<2;i++)card(R,38+i*54,218,50,62,sp[i],sec[i],sp[i]===sec[i]?1:q,5); }
  var cv=document.getElementById('wclock');if(!cv)return;var x=cv.getContext('2d');
  function R(a,b,w,h,c){x.fillStyle=PAL[c];x.fillRect(a,b,w,h);}
  // V7.4: 둥근 모서리 + 못·거꾸로 V자 줄로 벽에 건 모양
@@ -748,7 +755,7 @@ function board(R,now,prev,p,sec,sp,q){ R(0,0,180,292,0); R(6,6,168,280,7); R(10,
   // 몸체: 바깥 네 모서리를 둥글게
   function S(a,b,w,h,c){for(var j=b;j<b+h;j++){var l=a,r=a+w;
    if(j<18){var e=18-j-0.5,k=Math.ceil(18-Math.sqrt(324-e*e));l=Math.max(l,k);r=Math.min(r,180-k);}
-   else if(j>201){var rr=90-(w>=160?(180-w)/2:0),y=j+0.5-201,hw=y<rr?Math.round(Math.sqrt(rr*rr-y*y)):0;l=Math.max(l,90-hw);r=Math.min(r,90+hw);}
+   else if(j>251){var ins=w>=160?(180-w)/2:0,rr=40-ins,y=j+0.5-251,cut=y<rr?Math.ceil(rr-Math.sqrt(rr*rr-y*y)):rr;l=Math.max(l,ins+cut);r=Math.min(r,180-ins-cut);}
    if(r>l)F(l,j+OY,r-l,Math.min(1,b+h-j),c);}}
   board(S,now,prev,p,sec,sp,q);
   // 숫자 카드 네 모서리도 살짝 둥글게
