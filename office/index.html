@@ -134,7 +134,7 @@ th{background:#f1f5f9}
 <div class="sub">실시간 연동판 · 도트 캐릭터 시안 · Cloudflare Workers 연결 (비서실장·대리 실시간, 주임 시간표 고정)</div>
 <div id="topbar">
  <div id="clock"></div>
- <span id="ver" title="화면 버전">V7.5</span>
+ <span id="ver" title="화면 버전">V7.6</span>
  <div id="livebar" class="wait" role="status" aria-live="polite" title="Cloudflare Workers 실시간 상태 연결">
   <span class="dot" aria-hidden="true"></span>
   <span class="txt" id="liveText">연결 확인 중…</span>
@@ -180,7 +180,7 @@ var STATUS_URL='https://ryutech-office-status.hscutting.workers.dev/status'; // 
 var POLL_MS=10000; // 실시간 상태 확인 주기(10초)
 var DUR=20; // 시간표 일정이 화면에 표시되는 길이(분)
 var J_NEWS=[[4*60+30,4*60+45],[19*60,19*60+15]]; // 주임 '뉴스 작성 중' 말풍선 시간대(분): 04:30~04:45, 19:00~19:15
-var APP_VER='V7.5'; // 화면 버전(0.1 단위) — sw.js 캐시 이름과 함께 올린다
+var APP_VER='V7.6'; // 화면 버전(0.1 단위) — sw.js 캐시 이름과 함께 올린다
 var STALE_MS=30*60*1000; // 실시간 상태가 30분을 넘겨 갱신이 없으면 화면에서 '대기'로 표시
 // 회의 중 좌석: 비서실장=테이블 왼쪽, 대리=테이블 오른쪽, 주임=테이블 앞쪽(아래)
 var MEETING={S:'left',D:'right',J:'front'};
@@ -731,39 +731,46 @@ if('serviceWorker' in navigator){
 
 const FONT={"0":"01110 10001 10011 10101 11001 10001 01110","1":"00100 01100 00100 00100 00100 00100 01110","2":"01110 10001 00001 00010 00100 01000 11111","3":"11110 00001 00001 01110 00001 00001 11110","4":"00010 00110 01010 10010 11111 00010 00010","5":"11111 10000 11110 00001 00001 10001 01110","6":"00110 01000 10000 11110 10001 10001 01110","7":"11111 00001 00010 00100 01000 01000 01000","8":"01110 10001 10001 01110 10001 10001 01110","9":"01110 10001 10001 01111 00001 00010 01100","S":"01111 10000 10000 01110 00001 00001 11110","E":"11111 10000 10000 11110 10000 10000 11111","O":"01110 10001 10001 10001 10001 10001 01110","U":"10001 10001 10001 10001 10001 10001 01110","L":"10000 10000 10000 10000 10000 10000 11111","A":"01110 10001 10001 11111 10001 10001 10001","T":"11111 00100 00100 00100 00100 00100 00100"},PAL=["#0f1115","#1c1f26","#2a2e37","#f3f0e6","#05060a","#f5b301","#6b7280","#3a3f4b"];
 function glyph(R,ch,x,y,w,h,from,to,color){ const g=FONT[ch]; if(!g)return; const rows=g.split(' '); const px=w*0.64/5, py=h*0.64/7, ox=x+w*0.18, oy=y+h*0.18; for(let r=0;r<7;r++)for(let c=0;c<5;c++){ if(rows[r][c]!=='1')continue; const a=Math.max(oy+r*py,from), b=Math.min(oy+(r+1)*py,to); if(b>a)R(ox+c*px,a,Math.ceil(px),b-a,color);} }
-function flap(R,ch,x,y,w,h,half,s){ const mid=y+h/2, hh=h/2*s; const top=half==='top'?mid-hh:mid; R(x,top,w,hh,half==='top'?2:1); const g=FONT[ch]; if(!g||s<=0)return; const rows=g.split(' '); const px=w*0.64/5, py=h*0.64/7, ox=x+w*0.18, oy=y+h*0.18; for(let r=0;r<7;r++)for(let c=0;c<5;c++){ if(rows[r][c]!=='1')continue; let a=oy+r*py,b=a+py; if(half==='top'){a=Math.min(a,mid);b=Math.min(b,mid);}else{a=Math.max(a,mid);b=Math.max(b,mid);} if(b>a)R(ox+c*px,mid+(a-mid)*s,Math.ceil(px),(b-a)*s,3);} }
-function card(R,x,y,w,h,a,b,p){ const mid=y+h/2; R(x-2,y-2,w+4,h+4,4); if(a===b||p>=1){flap(R,b,x,y,w,h,'top',1);flap(R,b,x,y,w,h,'bot',1);} else { flap(R,b,x,y,w,h,'top',1); flap(R,a,x,y,w,h,'bot',1); if(p<0.5)flap(R,a,x,y,w,h,'top',1-2*p); else flap(R,b,x,y,w,h,'bot',2*p-1);} R(x-2,mid-1,w+4,3,4); R(x-4,mid-5,4,10,6); R(x+w,mid-5,4,10,6); }
-function board(R,now,prev,p){ R(0,0,180,292,0); R(6,6,168,280,7); R(10,10,160,272,0);
- const ys=[22,154]; for(let i=0;i<4;i++){const col=i%2,row=i>>1; card(R,22+col*72,ys[row],64,108,prev[i],now[i],p[i]??1);}
- for(const cy of [142]){R(76,cy-4,9,9,3);R(95,cy-4,9,9,3);} }
+function flap(R,ch,x,y,w,h,half,s,col){ const mid=y+h/2, hh=h/2*s; const top=half==='top'?mid-hh:mid; R(x,top,w,hh,half==='top'?2:1); const g=FONT[ch]; if(!g||s<=0)return; const rows=g.split(' '); const px=w*0.64/5, py=h*0.64/7, ox=x+w*0.18, oy=y+h*0.18; for(let r=0;r<7;r++)for(let c=0;c<5;c++){ if(rows[r][c]!=='1')continue; let a=oy+r*py,b=a+py; if(half==='top'){a=Math.min(a,mid);b=Math.min(b,mid);}else{a=Math.max(a,mid);b=Math.max(b,mid);} if(b>a)R(ox+c*px,mid+(a-mid)*s,Math.ceil(px),(b-a)*s,col||3);} }
+function card(R,x,y,w,h,a,b,p,col){ const mid=y+h/2; R(x-2,y-2,w+4,h+4,4); if(a===b||p>=1){flap(R,b,x,y,w,h,'top',1,col);flap(R,b,x,y,w,h,'bot',1,col);} else { flap(R,b,x,y,w,h,'top',1,col); flap(R,a,x,y,w,h,'bot',1,col); if(p<0.5)flap(R,a,x,y,w,h,'top',1-2*p,col); else flap(R,b,x,y,w,h,'bot',2*p-1,col);} if(col){R(x-2,mid-1,w+4,2,4); R(x-3,mid-3,3,6,6); R(x+w,mid-3,3,6,6);} else {R(x-2,mid-1,w+4,3,4); R(x-4,mid-5,4,10,6); R(x+w,mid-5,4,10,6);} }
+function board(R,now,prev,p,sec,sp,q){ R(0,0,180,292,0); R(6,6,168,280,7); R(10,10,160,272,0);
+ const ys=[18,122]; for(let i=0;i<4;i++){const col=i%2,row=i>>1; card(R,22+col*72,ys[row],64,90,prev[i],now[i],p[i]??1);}
+ R(76,111,9,9,3);R(95,111,9,9,3);
+ for(let i=0;i<2;i++)card(R,44+i*50,220,42,54,sp[i],sec[i],sp[i]===sec[i]?1:q,5); }
  var cv=document.getElementById('wclock');if(!cv)return;var x=cv.getContext('2d');
  function R(a,b,w,h,c){x.fillStyle=PAL[c];x.fillRect(a,b,w,h);}
  // V7.4: 둥근 모서리 + 못·거꾸로 V자 줄로 벽에 건 모양
  var OY=68,W0=180,H0=360;
  PAL.push('#cbd5e1','#1b1b2f');
- function hang(F,now,prev,p){
+ function hang(F,now,prev,p,sec,sp,q){
   function line(x0,y0,x1,y1){for(var i=0;i<=80;i++){var t=i/80;F(Math.round(x0+(x1-x0)*t)-4,Math.round(y0+(y1-y0)*t)-4,8,8,9);}}
   line(90,18,30,OY+8);line(90,18,150,OY+8);
   // 몸체: 바깥 네 모서리를 둥글게
-  function S(a,b,w,h,c){for(var j=b;j<b+h;j++){var d=Math.min(j,291-j),cut=0;if(d<18){var e=18-d-0.5;cut=Math.ceil(18-Math.sqrt(324-e*e));}
-   var l=Math.max(a,cut),r=Math.min(a+w,180-cut);if(r>l)F(l,j+OY,r-l,Math.min(1,b+h-j),c);}}
-  board(S,now,prev,p);
+  function S(a,b,w,h,c){for(var j=b;j<b+h;j++){var l=a,r=a+w;
+   if(j<18){var e=18-j-0.5,k=Math.ceil(18-Math.sqrt(324-e*e));l=Math.max(l,k);r=Math.min(r,180-k);}
+   else if(j>201){var rr=90-(w>=160?(180-w)/2:0),y=j+0.5-201,hw=y<rr?Math.round(Math.sqrt(rr*rr-y*y)):0;l=Math.max(l,90-hw);r=Math.min(r,90+hw);}
+   if(r>l)F(l,j+OY,r-l,Math.min(1,b+h-j),c);}}
+  board(S,now,prev,p,sec,sp,q);
   // 숫자 카드 네 모서리도 살짝 둥글게
-  for(var i=0;i<4;i++){var X=20+(i%2)*72,Y=[20,152][i>>1],w=68,h=112;
+  for(var i=0;i<4;i++){var X=20+(i%2)*72,Y=[16,120][i>>1],w=68,h=94;
    for(var j=0;j<10;j++){var f=10-j-0.5,n=Math.ceil(10-Math.sqrt(100-f*f));if(n>0){F(X,OY+Y+j,n,1,0);F(X+w-n,OY+Y+j,n,1,0);F(X,OY+Y+h-1-j,n,1,0);F(X+w-n,OY+Y+h-1-j,n,1,0);}}}
   // 못
   function dot(cx,cy,rad,c){for(var j=-rad;j<=rad;j++){var n=Math.round(Math.sqrt(rad*rad-j*j));F(cx-n,cy+j,2*n+1,1,c);}}
   dot(90,17,15,9);dot(90,17,10,8);dot(86,13,3,3);
  }
- function show(n,pr,p){x.clearRect(0,0,W0,H0);hang(R,n,pr,p);}
+ function ss(){return ('0'+new Date().getSeconds()).slice(-2).split('');}
+ function show(n,pr,p,sec,sp,q){x.clearRect(0,0,W0,H0);hang(R,n,pr,p,sec,sp,q);}
  function now(){return new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date()).replace(/:/g,'').slice(0,4).split('');}
- var cur=now(),busy=false;
- function paint(){show(cur,cur,[1,1,1,1]);}
- function step(){var goal=now();if(cur.join('')===goal.join('')){busy=false;paint();return;}
-  var next=cur.map(function(c,i){return c===goal[i]?c:String((+c+1)%10);}),t0=Date.now();
-  var timer=setInterval(function(){var p=Math.min(1,(Date.now()-t0)/160);show(next,cur,cur.map(function(c,i){return c===next[i]?1:p;}));if(p>=1){clearInterval(timer);cur=next;step();}},30);}
- paint();
- setInterval(function(){if(busy)return;busy=true;step();},1000);
- document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&!busy)paint();});
+ var D=600,cur=now(),old=cur,sc=ss(),so=sc,t0=0,s0=0,lp=1,lq=1;
+ function frame(){var t=Date.now(),h=now(),s=ss(),dirty=false;
+  if(h.join('')!==cur.join('')){old=cur;cur=h;t0=t;dirty=true;}
+  if(s.join('')!==sc.join('')){so=sc;sc=s;s0=t;dirty=true;}
+  var p=Math.min(1,(t-t0)/D),q=Math.min(1,(t-s0)/D);
+  if(!dirty&&p>=1&&q>=1&&lp>=1&&lq>=1)return; // V7.6: 정지 상태에서는 다시 그리지 않음(숫자 변경·0.6초 플립 중에만)
+  lp=p;lq=q;
+  show(cur,old,cur.map(function(c,i){return c===old[i]?1:p;}),sc,so,q);}
+ show(cur,cur,[1,1,1,1],sc,sc,1);
+ setInterval(function(){if(document.visibilityState!=='hidden')frame();},40);
+ document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')frame();}); // V7.6: 탭 복귀 시 즉시 갱신
 })();
 </script></body></html>
