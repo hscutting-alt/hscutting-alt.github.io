@@ -85,11 +85,25 @@ footer{max-width:620px;margin:0 auto;padding:4px 4px 24px;color:var(--muted);fon
 .install-sub{font-size:12.5px;color:var(--muted);margin-top:2px}
 .install-btn{flex-shrink:0;border:none;border-radius:12px;background:var(--blue);color:#fff;font-family:inherit;font-size:14px;font-weight:800;padding:10px 14px;cursor:pointer;white-space:nowrap}
 
+/* 최근 업데이트 카드 (최신 1개 표시 + 이전 내역 접기) */
+.upd-title{font-size:14px;font-weight:800;color:#0f2942;margin-bottom:2px}
+.upd-text{font-size:13px;font-weight:600;color:#334155;line-height:1.55}
+.upd-more{margin-top:12px;padding-top:12px;border-top:1px solid #e3e8ef}
+.upd-more summary{list-style:none;cursor:pointer;display:block;text-align:center;font-size:14px;font-weight:800;color:#1652a8;background:#eef5ff;border:1.5px solid #c9dff3;border-radius:12px;padding:13px 12px;line-height:1.4;-webkit-tap-highlight-color:transparent;user-select:none}
+.upd-more summary::-webkit-details-marker{display:none}
+.upd-more summary::after{content:"▾";display:inline-block;margin-left:6px;transition:transform .15s}
+.upd-more[open] summary::after{transform:rotate(180deg)}
+.upd-more summary:active{background:#dfeeff}
+.upd-old-list{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+.upd-old{background:#f8fafc;border:1px solid #e3e8ef;border-radius:12px;padding:13px 10px;text-align:center}
+.upd-old-ver{font-size:13.5px;font-weight:800;color:#0f2942}
+.upd-old-text{font-size:13px;font-weight:600;color:#334155;line-height:1.5;margin-top:2px}
+
 </style>
 </head>
 <body>
 <header>
- <div class="brand"><img class="logo" src="logo-machining.gif" alt="류테크 머시닝 센터" style="padding:0;object-fit:cover;border:1.5px solid #0e4a7c;"><div><h1>류테크 현장 계산기<span class="ver">V5.8</span></h1><p class="sub">ISO 286 공차 계산 · M / 헬리코일 / PT / PF / NPT 탭 규격</p></div></div>
+ <div class="brand"><img class="logo" src="logo-machining.gif" alt="류테크 머시닝 센터" style="padding:0;object-fit:cover;border:1.5px solid #0e4a7c;"><div><h1>류테크 현장 계산기<span class="ver">V5.9</span></h1><p class="sub">ISO 286 공차 계산 · M / 헬리코일 / PT / PF / NPT 탭 규격</p></div></div>
  <div class="folder-tabs" role="tablist">
   <button type="button" class="folder-tab active" data-tab="tolTab" role="tab" aria-selected="true"><img src="icon-caliper.png" alt="" style="width:30px;height:30px;object-fit:contain;flex:none;">공차 계산기</button>
   <button type="button" class="folder-tab" data-tab="tapTab" role="tab" aria-selected="false"><img src="icon-tap.png" alt="" style="width:30px;height:30px;object-fit:contain;flex:none;">탭 규격</button>
@@ -212,15 +226,34 @@ footer{max-width:620px;margin:0 auto;padding:4px 4px 24px;color:var(--muted);fon
   <div style="padding:2px 2px;font-size:14px;font-weight:700;line-height:1.55;color:#0f2942;">💬 추가하고 싶은 규격이나 기능이 있으시면<br><a href="mailto:hscutting@gmail.com" style="color:#1652a8;text-decoration:underline;font-weight:800;">hscutting@gmail.com</a>으로 메일 주세요.</div>
  </section>
 
- <section class="card" style="text-align:center;">
-  <div style="padding:2px 2px;line-height:1.55;">
-   <div style="font-size:14px;font-weight:800;color:#0f2942;margin-bottom:2px;">📝 최근 업데이트 · V5.8 (2026-12-21)</div>
-   <div style="font-size:13px;font-weight:600;color:#334155;">미터 보통나사 M1.4 공차등급(5H) · D1(1.08~1.14mm) 수정</div>
-  </div>
+ <section class="card" id="updateLogCard" style="text-align:center;">
+  <div id="updateLogBody" style="padding:2px 2px;line-height:1.55;"></div>
  </section>
 </main>
 <footer>류테크 현장 계산기 · ISO 286 공차 &amp; KS 탭 규격</footer>
 <script>
+// === 최근 업데이트 내역 (단일 데이터 목록 · 최신 1개 기본 표시, 이전 내역은 <details> 접기) ===
+const UPDATE_LOGS=[
+ {ver:'V5.9',date:'2026-12-28',text:'업데이트 내역 접기 카드 추가 (최신 1개 표시 · 이전 3개 접기)'},
+ {ver:'V5.8',date:'2026-12-21',text:'미터 보통나사 M1.4 공차등급(5H) · D1(1.08~1.14mm) 수정'},
+ {ver:'V5.7',date:'2026-12-20',text:'헬리코일 보통·가는나사 제목 구분 오류 수정 · 초기화 안내 보완'},
+ {ver:'V5.6',date:'2026-12-17',text:'헬리코일 제목·문의 카드 정렬 · 로고 구멍 수정 · (세목) 표기 제거'}
+];
+(function renderUpdateLogs(){
+ const box=document.getElementById('updateLogBody');
+ if(!box||!UPDATE_LOGS.length) return;
+ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const latest=UPDATE_LOGS[0];
+ const older=UPDATE_LOGS.slice(1);
+ box.innerHTML=
+  '<div class="upd-title">📝 최근 업데이트 · '+esc(latest.ver)+' ('+esc(latest.date)+')</div>'+
+  '<div class="upd-text">'+esc(latest.text)+'</div>'+
+  (older.length?
+   '<details class="upd-more"><summary>이전 내역 '+older.length+'개 보기</summary><div class="upd-old-list">'+
+   older.map(o=>'<div class="upd-old"><div class="upd-old-ver">'+esc(o.ver)+' ('+esc(o.date)+')</div><div class="upd-old-text">'+esc(o.text)+'</div></div>').join('')+
+   '</div></details>':'');
+})();
+
 // === 상단 파일철 탭 전환 ===
 document.querySelectorAll('.folder-tab').forEach(btn=>{
  btn.addEventListener('click',()=>{
