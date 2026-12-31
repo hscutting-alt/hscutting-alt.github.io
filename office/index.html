@@ -46,9 +46,12 @@ h1{font-size:18px;margin:6px 0}
 #table .p-cups{right:8px;top:10px}
 /* ===== 책상(2.5D) ===== */
 .desk{position:absolute;width:22%;height:15%;border:3px solid #1b1b2f;border-radius:0;background:#dbe4ee;background-image:linear-gradient(#f8fafc 0,#f8fafc 4px,transparent 4px);font-family:"Courier New",monospace}
-.desk .apron{position:absolute;left:0;right:0;bottom:0;height:34%;min-height:17px;background:#5b6b83;border-top:3px solid #1b1b2f;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px}
+.desk .apron{position:absolute;left:0;right:0;bottom:0;height:auto;min-height:24px;background:#5b6b83;border-top:3px solid #1b1b2f;display:flex;align-items:center;justify-content:center;padding:2px 1px}
 .desk .lbl{font-size:10px;line-height:10px;color:#f1f5f9;white-space:nowrap}
-@media (max-width:350px){.desk .lbl{font-size:9px}}
+/* V7.9: 책상 앞판 2줄 이름표(줄1 이름 · 줄2 역할) */
+.desk .lbl.two{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:8.5px;line-height:1.05}
+.desk .lbl .role{color:#fde047;font-weight:700}
+@media (max-width:350px){.desk .lbl{font-size:9px}.desk .lbl.two{font-size:8px}}
 .desk .p-cup{left:2px;top:-14px}
 .desk .p-plate{right:2px;top:-16px}
 .desk .p-mon{left:3px;top:-18px}
@@ -61,9 +64,13 @@ h1{font-size:18px;margin:6px 0}
 #cab{position:absolute;left:71%;top:2.5%;width:23%;pointer-events:none}
 #cab canvas,#cab img{display:block;width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges}
 #cab .cab-lbl{margin-top:1px;text-align:center;font-family:"Courier New",monospace;font-size:11px;line-height:14px;font-weight:700;color:#fff;white-space:nowrap;text-shadow:1px 1px 0 #1b1b2f,-1px 1px 0 #1b1b2f,1px -1px 0 #1b1b2f,-1px -1px 0 #1b1b2f}
-/* ===== V7.3: 세로 벽시계(오른쪽 벽 끝) ===== */
-#wclock{position:absolute;right:3px;top:42%;transform:translateY(-4.8611%);width:42px;height:auto;z-index:1;pointer-events:none;image-rendering:pixelated;image-rendering:crisp-edges;filter:drop-shadow(2px 3px 0 rgba(27,27,47,.28))}
+/* ===== V7.3: 세로 벽시계(오른쪽 벽 끝) — V7.9: 42% → 36% 위로 ===== */
+#wclock{position:absolute;right:3px;top:36%;transform:translateY(-4.8611%);width:42px;height:auto;z-index:1;pointer-events:none;image-rendering:pixelated;image-rendering:crisp-edges;filter:drop-shadow(2px 3px 0 rgba(27,27,47,.28))}
 @media (min-width:460px){#wclock{width:54px}}
+/* ===== V7.9: 벽시계 바로 위 실시간 기온 배지(Open-Meteo, 15분) ===== */
+#wtemp{position:absolute;right:3px;top:calc(36% - 24px);width:42px;z-index:1;pointer-events:none;font-family:"Courier New",monospace;font-size:10px;font-weight:700;color:#7dd3fc;background:rgba(15,23,42,.85);border:1px solid #334155;border-radius:4px;padding:1px 2px;text-align:center;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
+#wtemp:empty{display:none}
+@media (min-width:460px){#wtemp{width:54px}}
 /* ===== 도트 화분 ===== */
 #plant{position:absolute;left:31%;top:66%;width:32px;height:32px;line-height:0;pointer-events:none;filter:drop-shadow(2px 3px 0 rgba(27,27,47,.28))}
 #plant canvas,#plant img{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
@@ -136,7 +143,7 @@ th{background:#f1f5f9}
 <div class="sub">실시간 연동판 · 도트 캐릭터 시안 · Cloudflare Workers 연결 (비서실장·대리·사원 실시간)</div>
 <div id="topbar">
  <div id="clock"></div>
- <span id="ver" title="화면 버전">V7.8</span>
+ <span id="ver" title="화면 버전">V7.9</span>
  <div id="livebar" class="wait" role="status" aria-live="polite" title="Cloudflare Workers 실시간 상태 연결">
   <span class="dot" aria-hidden="true"></span>
   <span class="txt" id="liveText">연결 확인 중…</span>
@@ -152,6 +159,7 @@ th{background:#f1f5f9}
  <div id="cab" role="img" aria-label="서류함 책꽂이"><img id="cabImg" alt="" width="30" height="28"><div class="cab-lbl">서류함</div></div>
  <div id="neon" role="img" aria-label="류테크 네온 간판"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="txt" aria-hidden="true"><span class="c1">류</span><span class="c2">테</span><span class="c3">크</span></span></div>
  <canvas id="wclock" width="180" height="360" role="img" aria-label="벽시계"></canvas>
+ <div id="wtemp" role="img" aria-label="현재 기온"></div>
 </div>
 <div id="btns"><button id="b1">회의 소집</button><button class="b2" id="b2">뉴스 검수</button><button class="b3" id="b3">휴식</button></div>
 <div id="pop" role="dialog" aria-label="작업 상세" hidden>
@@ -163,11 +171,12 @@ th{background:#f1f5f9}
 <script>
 // ===== 설정(여기만 고치면 됩니다) =====
 // 캐릭터: 이름, 이모지, 자리(책상) 위치(왼쪽 %, 줄: top=윗줄 / bot=아랫줄)
+// V7.9: deskLbl = 책상 앞판 이름표(1줄이면 이름, 2줄이면 [이름, 역할])
 var CH=[
- {id:'R',nm:'대표 R',em:'👑',desk:{l:6,row:'top'}},
- {id:'S',nm:'비서실장',em:'📋',desk:{l:6,row:'bot'}},
- {id:'D',nm:'대리',em:'🧑‍💼',desk:{l:72,row:'bot'}},
- {id:'J',nm:'사원',em:'💎',desk:{l:39,row:'top'}}  // 사원: 평소 책상, 회의 중일 때만 테이블 앞쪽
+ {id:'R',nm:'대표 R',em:'👑',desk:{l:6,row:'top'},deskLbl:['대표 R 자리']},
+ {id:'S',nm:'비서실장',em:'📋',desk:{l:6,row:'bot'},deskLbl:['비서실장','총괄']},
+ {id:'D',nm:'대리',em:'🧑‍💼',desk:{l:72,row:'bot'},deskLbl:['앱 프로그램','개발']},
+ {id:'J',nm:'사원',em:'💎',desk:{l:39,row:'top'},deskLbl:['사원','디자인 담당']}  // 사원: 평소 책상, 회의 중일 때만 테이블 앞쪽
 ];
 // 시간표(서울 시각, 24시간): 시, 분, 담당, 내용, 어디로(desk/table/cab), 말풍선
 var SCH=[
@@ -179,7 +188,7 @@ var SCH=[
 var STATUS_URL='https://ryutech-office-status.hscutting.workers.dev/status'; // Cloudflare Workers 실시간 상태 URL
 var POLL_MS=10000; // 실시간 상태 확인 주기(10초)
 var DUR=20; // 시간표 일정이 화면에 표시되는 길이(분)
-var APP_VER='V7.8'; // 화면 버전(0.1 단위) — sw.js 캐시 이름과 함께 올린다
+var APP_VER='V7.9'; // 화면 버전(0.1 단위) — sw.js 캐시 이름과 함께 올린다
 var STALE_MS=30*60*1000; // 실시간 상태가 30분을 넘겨 갱신이 없으면 화면에서 '대기'로 표시
 // 회의 중 좌석: 비서실장=테이블 왼쪽, 대리=테이블 오른쪽, 사원=테이블 앞쪽(아래)
 var MEETING={S:'left',D:'right',J:'front'};
@@ -400,7 +409,9 @@ function layout(){
 CH.forEach(function(c){
  var d=document.createElement('div');d.className='desk';
  d.style.left=c.desk.l+'%';
- d.innerHTML='<div class="legs"><i class="l"></i><i class="r"></i></div><div class="shadow"></div><div class="apron"><span class="lbl">'+c.nm+' 자리</span></div>';
+ var dl=c.deskLbl||[c.nm+' 자리'];
+ var lblHtml=(dl.length>1)?'<span class="lbl two"><span>'+dl[0]+'</span><span class="role">'+dl[1]+'</span></span>':'<span class="lbl">'+dl[0]+'</span>';
+ d.innerHTML='<div class="legs"><i class="l"></i><i class="r"></i></div><div class="shadow"></div><div class="apron">'+lblHtml+'</div>';
  if(c.id==='R'){d.appendChild(makeProp(CUP_ROWS,CUP_PAL,'p-cup'));d.appendChild(makeProp(PLATE_ROWS,PLATE_PAL,'p-plate'));d.appendChild(makeProp(PHONE_ROWS,PHONE_PALS.R,'p-phone low'));}
  if(c.id==='S'){d.appendChild(makeProp(PHONE_ROWS,PHONE_PALS.S,'p-phone'));}
  if(c.id==='D'){d.appendChild(makeProp(PHONE_ROWS,PHONE_PALS.D,'p-phone pl'));}
@@ -716,6 +727,33 @@ if('serviceWorker' in navigator){
   }).catch(function(){});
  });
 }
+</script>
+<script>
+// ===== V7.9: 벽시계 위 실시간 기온 배지(Open-Meteo 무료 API · Worker/KV 호출 0 · 15분 자동 갱신) =====
+(function(){
+ var el=document.getElementById('wtemp');if(!el)return;
+ var URL='https://api.open-meteo.com/v1/forecast?latitude=37.1315&longitude=126.9929&current=temperature_2m&timezone=Asia%2FSeoul';
+ var EVERY=900000; // 15분
+ var last=0;
+ function hide(){el.textContent='';el.style.display='none';}
+ function refresh(){
+  last=Date.now();
+  fetch(URL,{cache:'no-store'})
+   .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
+   .then(function(j){
+    var t=(j&&j.current&&typeof j.current.temperature_2m==='number')?j.current.temperature_2m:NaN;
+    if(!isFinite(t))throw new Error('no temperature');
+    var v=Math.round(t);
+    el.textContent=v+'°';
+    el.style.color=(v<=0)?'#7dd3fc':'#fde047';
+    el.style.display='block';
+   })
+   .catch(function(){hide();}); // 실패·오프라인 시 조용히 숨김(오류 알림 없음)
+ }
+ refresh();
+ setInterval(function(){if(document.visibilityState!=='hidden')refresh();},EVERY);
+ document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&Date.now()-last>=EVERY)refresh();});
+})();
 </script>
 <script>
 // ===== V7.3: 세로 벽시계(카드 넘김, 시·분) =====
