@@ -64,13 +64,12 @@ h1{font-size:18px;margin:6px 0}
 #cab{position:absolute;left:71%;top:2.5%;width:23%;pointer-events:none}
 #cab canvas,#cab img{display:block;width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges}
 #cab .cab-lbl{margin-top:1px;text-align:center;font-family:"Courier New",monospace;font-size:11px;line-height:14px;font-weight:700;color:#fff;white-space:nowrap;text-shadow:1px 1px 0 #1b1b2f,-1px 1px 0 #1b1b2f,1px -1px 0 #1b1b2f,-1px -1px 0 #1b1b2f}
-/* ===== V7.3: 세로 벽시계(오른쪽 벽 끝) — V7.9: 42% → 36% 위로 ===== */
-#wclock{position:absolute;right:3px;top:36%;transform:translateY(-4.8611%);width:42px;height:auto;z-index:1;pointer-events:none;image-rendering:pixelated;image-rendering:crisp-edges;filter:drop-shadow(2px 3px 0 rgba(27,27,47,.28))}
+/* ===== V7.3: 세로 벽시계(오른쪽 벽 끝) — V7.9: 42% → 36% 위로 · V8.0: 온도 플립 카드 통합(180×442) ===== */
+#wclock{position:absolute;right:3px;top:36%;transform:translateY(-3.9593%);width:42px;height:auto;z-index:1;pointer-events:none;image-rendering:pixelated;image-rendering:crisp-edges;filter:drop-shadow(2px 3px 0 rgba(27,27,47,.28))}
 @media (min-width:460px){#wclock{width:54px}}
-/* ===== V7.9: 벽시계 바로 위 실시간 기온 배지(Open-Meteo, 15분) ===== */
-#wtemp{position:absolute;right:3px;top:calc(36% - 24px);width:42px;z-index:1;pointer-events:none;font-family:"Courier New",monospace;font-size:10px;font-weight:700;color:#7dd3fc;background:rgba(15,23,42,.85);border:1px solid #334155;border-radius:4px;padding:1px 2px;text-align:center;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
-#wtemp:empty{display:none}
-@media (min-width:460px){#wtemp{width:54px}}
+/* V8.0: 좁은 화면에서 길어진 액자가 대리 말풍선과 겹치지 않게 폭만 살짝 줄임(비율·글자 크기는 그대로) */
+@media (max-width:379px){#wclock{width:37px}}
+@media (max-width:349px){#wclock{width:34px}}
 /* ===== 도트 화분 ===== */
 #plant{position:absolute;left:31%;top:66%;width:32px;height:32px;line-height:0;pointer-events:none;filter:drop-shadow(2px 3px 0 rgba(27,27,47,.28))}
 #plant canvas,#plant img{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
@@ -143,7 +142,7 @@ th{background:#f1f5f9}
 <div class="sub">실시간 연동판 · 도트 캐릭터 시안 · Cloudflare Workers 연결 (비서실장·대리·사원 실시간)</div>
 <div id="topbar">
  <div id="clock"></div>
- <span id="ver" title="화면 버전">V7.9</span>
+ <span id="ver" title="화면 버전">V8.0</span>
  <div id="livebar" class="wait" role="status" aria-live="polite" title="Cloudflare Workers 실시간 상태 연결">
   <span class="dot" aria-hidden="true"></span>
   <span class="txt" id="liveText">연결 확인 중…</span>
@@ -158,8 +157,7 @@ th{background:#f1f5f9}
  </div>
  <div id="cab" role="img" aria-label="서류함 책꽂이"><img id="cabImg" alt="" width="30" height="28"><div class="cab-lbl">서류함</div></div>
  <div id="neon" role="img" aria-label="류테크 네온 간판"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="txt" aria-hidden="true"><span class="c1">류</span><span class="c2">테</span><span class="c3">크</span></span></div>
- <canvas id="wclock" width="180" height="360" role="img" aria-label="벽시계"></canvas>
- <div id="wtemp" role="img" aria-label="현재 기온"></div>
+ <canvas id="wclock" width="180" height="442" role="img" aria-label="벽시계·현재 기온"></canvas>
 </div>
 <div id="btns"><button id="b1">회의 소집</button><button class="b2" id="b2">뉴스 검수</button><button class="b3" id="b3">휴식</button></div>
 <div id="pop" role="dialog" aria-label="작업 상세" hidden>
@@ -188,7 +186,7 @@ var SCH=[
 var STATUS_URL='https://ryutech-office-status.hscutting.workers.dev/status'; // Cloudflare Workers 실시간 상태 URL
 var POLL_MS=10000; // 실시간 상태 확인 주기(10초)
 var DUR=20; // 시간표 일정이 화면에 표시되는 길이(분)
-var APP_VER='V7.9'; // 화면 버전(0.1 단위) — sw.js 캐시 이름과 함께 올린다
+var APP_VER='V8.0'; // 화면 버전(0.1 단위) — sw.js 캐시 이름과 함께 올린다
 var STALE_MS=30*60*1000; // 실시간 상태가 30분을 넘겨 갱신이 없으면 화면에서 '대기'로 표시
 // 회의 중 좌석: 비서실장=테이블 왼쪽, 대리=테이블 오른쪽, 사원=테이블 앞쪽(아래)
 var MEETING={S:'left',D:'right',J:'front'};
@@ -729,58 +727,77 @@ if('serviceWorker' in navigator){
 }
 </script>
 <script>
-// ===== V7.9: 벽시계 위 실시간 기온 배지(Open-Meteo 무료 API · Worker/KV 호출 0 · 15분 자동 갱신) =====
-(function(){
- var el=document.getElementById('wtemp');if(!el)return;
- var URL='https://api.open-meteo.com/v1/forecast?latitude=37.1315&longitude=126.9929&current=temperature_2m&timezone=Asia%2FSeoul';
- var EVERY=900000; // 15분
- var last=0;
- function hide(){el.textContent='';el.style.display='none';}
- function refresh(){
-  last=Date.now();
-  fetch(URL,{cache:'no-store'})
-   .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
-   .then(function(j){
-    var t=(j&&j.current&&typeof j.current.temperature_2m==='number')?j.current.temperature_2m:NaN;
-    if(!isFinite(t))throw new Error('no temperature');
-    var v=Math.round(t);
-    el.textContent=v+'°';
-    el.style.color=(v<=0)?'#7dd3fc':'#fde047';
-    el.style.display='block';
-   })
-   .catch(function(){hide();}); // 실패·오프라인 시 조용히 숨김(오류 알림 없음)
- }
- refresh();
- setInterval(function(){if(document.visibilityState!=='hidden')refresh();},EVERY);
- document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&Date.now()-last>=EVERY)refresh();});
-})();
-</script>
-<script>
-// ===== V7.3: 세로 벽시계(카드 넘김, 시·분) =====
+// ===== V7.3: 세로 벽시계(카드 넘김, 시·분) — V8.0: 액자 안 통합 온도 플립 카드 =====
 (function(){
 
 const FONT={"0":"01110 10001 10011 10101 11001 10001 01110","1":"00100 01100 00100 00100 00100 00100 01110","2":"01110 10001 00001 00010 00100 01000 11111","3":"11110 00001 00001 01110 00001 00001 11110","4":"00010 00110 01010 10010 11111 00010 00010","5":"11111 10000 11110 00001 00001 10001 01110","6":"00110 01000 10000 11110 10001 10001 01110","7":"11111 00001 00010 00100 01000 01000 01000","8":"01110 10001 10001 01110 10001 10001 01110","9":"01110 10001 10001 01111 00001 00010 01100","S":"01111 10000 10000 01110 00001 00001 11110","E":"11111 10000 10000 11110 10000 10000 11111","O":"01110 10001 10001 10001 10001 10001 01110","U":"10001 10001 10001 10001 10001 10001 01110","L":"10000 10000 10000 10000 10000 10000 11111","A":"01110 10001 10001 11111 10001 10001 10001","T":"11111 00100 00100 00100 00100 00100 00100"},PAL=["#0f1115","#1c1f26","#2a2e37","#f3f0e6","#05060a","#f5b301","#6b7280","#3a3f4b"];
 function glyph(R,ch,x,y,w,h,from,to,color){ const g=FONT[ch]; if(!g)return; const rows=g.split(' '); const px=w*0.64/5, py=h*0.64/7, ox=x+w*0.18, oy=y+h*0.18; for(let r=0;r<7;r++)for(let c=0;c<5;c++){ if(rows[r][c]!=='1')continue; const a=Math.max(oy+r*py,from), b=Math.min(oy+(r+1)*py,to); if(b>a)R(ox+c*px,a,Math.ceil(px),b-a,color);} }
 function flap(R,ch,x,y,w,h,half,s,col){ const mid=y+h/2, hh=h/2*s; const top=half==='top'?mid-hh:mid; R(x,top,w,hh,half==='top'?2:1); const g=FONT[ch]; if(!g||s<=0)return; const rows=g.split(' '); const px=w*0.64/5, py=h*0.64/7, ox=x+w*0.18, oy=y+h*0.18; for(let r=0;r<7;r++)for(let c=0;c<5;c++){ if(rows[r][c]!=='1')continue; let a=oy+r*py,b=a+py; if(half==='top'){a=Math.min(a,mid);b=Math.min(b,mid);}else{a=Math.max(a,mid);b=Math.max(b,mid);} if(b>a)R(ox+c*px,mid+(a-mid)*s,Math.ceil(px),(b-a)*s,col||3);} }
 function card(R,x,y,w,h,a,b,p,col){ const mid=y+h/2; R(x-2,y-2,w+4,h+4,4); if(a===b||p>=1){flap(R,b,x,y,w,h,'top',1,col);flap(R,b,x,y,w,h,'bot',1,col);} else { flap(R,b,x,y,w,h,'top',1,col); flap(R,a,x,y,w,h,'bot',1,col); if(p<0.5)flap(R,a,x,y,w,h,'top',1-2*p,col); else flap(R,b,x,y,w,h,'bot',2*p-1,col);} if(col){R(x-2,mid-1,w+4,2,4); R(x-3,mid-3,3,6,6); R(x+w,mid-3,3,6,6);} else {R(x-2,mid-1,w+4,3,4); R(x-4,mid-5,4,10,6); R(x+w,mid-5,4,10,6);} }
-function board(R,now,prev,p,sec,sp,q){ R(0,0,180,292,0); R(6,6,168,280,7); R(10,10,160,272,0);
+// ===== V8.0: 통합 온도 플립 카드 — 초(SS) 카드와 같은 높이·같은 글자 픽셀 크기, 폭만 한 장으로 =====
+var SS_W=50,SS_H=62;                 // 기준: 초 카드 한 장 크기(50×62)
+var TPX=SS_W*0.64/5,TPY=SS_H*0.64/7; // 초 카드와 똑같은 글자 픽셀 크기
+var TGAP=2.5;                        // 온도 글자 사이 간격(px)
+var TMAXW=130;                       // 카드 안 글자 최대 폭(px) — 넘치면 비율 유지하며 살짝 축소(-20°C 등)
+var T_SKY=10,T_YEL=11,T_NULL='--°C'; // PAL 색 인덱스: 10 하늘(<=0°C) · 11 노랑(>0°C), 빈 값 '--°C'
+var TFONT={'-':['000','000','000','111','000','000','000'],'1':['010','110','010','010','010','010','111'],'°':['111','101','101','111','000','000','000'],'C':['01110','10001','10000','10000','10000','10001','01110']};
+var TLAY={};
+function tlay(str){ // 온도 문자열 → 글자별 위치·전체 폭(px) — 한 번 계산해 캐시
+ if(TLAY[str])return TLAY[str];
+ var gl=[],tot=0,i;
+ for(i=0;i<str.length;i++){var ch=str.charAt(i),g=TFONT[ch]||(FONT[ch]?FONT[ch].split(' '):null);if(!g)continue;var gw=g[0].length;gl.push({g:g,w:gw,x:tot});tot+=gw*TPX+TGAP;}
+ tot=gl.length?tot-TGAP:0;
+ return TLAY[str]={gl:gl,tot:tot,scale:Math.min(1,TMAXW/Math.max(1,tot))};
+}
+function tglyphs(R,str,x,y,w,h,half,k,col){ // 반쪽(half)·진행률(k)에 맞춰 온도 문자열을 같은 글꼴로 그림
+ var L=tlay(str);if(!L.gl.length)return;
+ var s=L.scale,px=TPX*s,py=TPY*s,mid=y+h/2,sx=x+(w-L.tot*s)/2,oy=mid-3.5*py;
+ for(var i=0;i<L.gl.length;i++){var G=L.gl[i],gx=sx+G.x*s;
+  for(var r=0;r<7;r++){var row=G.g[r];
+   for(var c=0;c<G.w;c++){ if(row.charAt(c)!=='1')continue;
+    var a=oy+r*py,b=a+py;
+    if(half==='top'){a=Math.min(a,mid);b=Math.min(b,mid);}else{a=Math.max(a,mid);b=Math.max(b,mid);}
+    if(b>a)R(gx+c*px,mid+(a-mid)*k,Math.ceil(px),(b-a)*k,col);
+   }
+  }
+ }
+}
+function tflap(R,str,x,y,w,h,half,k,col){ // 기존 flap()과 같은 방식(반쪽 배경 + 접히는 진행률)
+ var mid=y+h/2,hh=h/2*k,top=half==='top'?mid-hh:mid;
+ R(x,top,w,hh,half==='top'?2:1);
+ if(k<=0)return;
+ tglyphs(R,str,x,y,w,h,half,k,col);
+}
+function tcard(R,x,y,w,h,a,b,p,ca,cb){ // 기존 card()와 같은 플립 전환 — 값이 바뀌면 이전 값→새 값
+ var mid=y+h/2;
+ R(x-2,y-2,w+4,h+4,4);
+ if(a===b||p>=1){tflap(R,b,x,y,w,h,'top',1,cb);tflap(R,b,x,y,w,h,'bot',1,cb);}
+ else{tflap(R,b,x,y,w,h,'top',1,cb);tflap(R,a,x,y,w,h,'bot',1,ca);
+  if(p<0.5)tflap(R,a,x,y,w,h,'top',1-2*p,ca);else tflap(R,b,x,y,w,h,'bot',2*p-1,cb);}
+ R(x-2,mid-1,w+4,2,4);R(x-3,mid-3,3,6,6);R(x+w,mid-3,3,6,6);
+}
+function board(R,now,prev,p,sec,sp,q,tp,told,tnew,tcold,tcnew){ R(0,0,180,BH,0); R(6,6,168,BH-12,7); R(10,10,160,BH-20,0);
  const ys=[18,122]; for(let i=0;i<4;i++){const col=i%2,row=i>>1; card(R,22+col*72,ys[row],64,90,prev[i],now[i],p[i]??1);}
  R(76,111,9,9,3);R(95,111,9,9,3);
- for(let i=0;i<2;i++)card(R,38+i*54,218,50,62,sp[i],sec[i],sp[i]===sec[i]?1:q,5); }
+ for(let i=0;i<2;i++)card(R,38+i*54,218,50,62,sp[i],sec[i],sp[i]===sec[i]?1:q,5);
+ tcard(R,TX,TY,TW,TH,told,tnew,tp,tcold,tcnew); }
  var cv=document.getElementById('wclock');if(!cv)return;var x=cv.getContext('2d');
  function R(a,b,w,h,c){x.fillStyle=PAL[c];x.fillRect(a,b,w,h);}
  // V7.4: 둥근 모서리 + 못·거꾸로 V자 줄로 벽에 건 모양
- var OY=68,W0=180,H0=360;
+ // V8.0: 액자 높이 BH=374(기존 292) — 초 카드 바로 아래 통합 온도 카드(140×62) 자리
+ var OY=68,W0=180,BH=374,H0=OY+BH;
+ var TX=20,TY=286,TW=140,TH=SS_H; // 온도 카드: 가로 140 한 장, 높이 62(초 카드와 동일), 초 카드 바로 아래(초 카드와 같은 2px 간격)
  PAL.push('#cbd5e1','#1b1b2f');
- function hang(F,now,prev,p,sec,sp,q){
+ PAL.push('#7dd3fc','#fde047'); // 10 하늘(<=0°C) · 11 노랑(>0°C)
+ function hang(F,now,prev,p,sec,sp,q,tp,told,tnew,tcold,tcnew){
   function line(x0,y0,x1,y1){for(var i=0;i<=80;i++){var t=i/80;F(Math.round(x0+(x1-x0)*t)-4,Math.round(y0+(y1-y0)*t)-4,8,8,9);}}
   line(90,18,30,OY+8);line(90,18,150,OY+8);
   // 몸체: 바깥 네 모서리를 둥글게
   function S(a,b,w,h,c){for(var j=b;j<b+h;j++){var l=a,r=a+w;
    if(j<18){var e=18-j-0.5,k=Math.ceil(18-Math.sqrt(324-e*e));l=Math.max(l,k);r=Math.min(r,180-k);}
-   else if(j>251){var ins=w>=160?(180-w)/2:0,rr=40-ins,y=j+0.5-251,cut=y<rr?Math.ceil(rr-Math.sqrt(rr*rr-y*y)):rr;l=Math.max(l,ins+cut);r=Math.min(r,180-ins-cut);}
+   else if(j>BH-41){var ins=w>=160?(180-w)/2:0,rr=40-ins,y=j+0.5-(BH-41),cut=y<rr?Math.ceil(rr-Math.sqrt(rr*rr-y*y)):rr;l=Math.max(l,ins+cut);r=Math.min(r,180-ins-cut);}
    if(r>l)F(l,j+OY,r-l,Math.min(1,b+h-j),c);}}
-  board(S,now,prev,p,sec,sp,q);
+  board(S,now,prev,p,sec,sp,q,tp,told,tnew,tcold,tcnew);
   // 숫자 카드 네 모서리도 살짝 둥글게
   for(var i=0;i<4;i++){var X=20+(i%2)*72,Y=[16,120][i>>1],w=68,h=94;
    for(var j=0;j<10;j++){var f=10-j-0.5,n=Math.ceil(10-Math.sqrt(100-f*f));if(n>0){F(X,OY+Y+j,n,1,0);F(X+w-n,OY+Y+j,n,1,0);F(X,OY+Y+h-1-j,n,1,0);F(X+w-n,OY+Y+h-1-j,n,1,0);}}}
@@ -789,18 +806,45 @@ function board(R,now,prev,p,sec,sp,q){ R(0,0,180,292,0); R(6,6,168,280,7); R(10,
   dot(90,17,15,9);dot(90,17,10,8);dot(86,13,3,3);
  }
  function ss(){return ('0'+new Date().getSeconds()).slice(-2).split('');}
- function show(n,pr,p,sec,sp,q){x.clearRect(0,0,W0,H0);hang(R,n,pr,p,sec,sp,q);}
+ function show(n,pr,p,sec,sp,q){x.clearRect(0,0,W0,H0);hang(R,n,pr,p,sec,sp,q,tv.p,tv.old,tv.cur,tv.oldCol,tv.col);}
  function now(){return new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date()).replace(/:/g,'').slice(0,4).split('');}
- var D=600,cur=now(),old=cur,sc=ss(),so=sc,t0=0,s0=0,lp=1,lq=1;
+ var FLIP_MS=600,cur=now(),old=cur,sc=ss(),so=sc,t0=0,s0=0,lp=1,lq=1; // FLIP_MS: 카드 넘김 시간(기존 600ms 상수 재사용)
+ // V8.0: 온도 카드 상태(값이 바뀌면 같은 FLIP_MS로 플립)
+ var tv={cur:T_NULL,old:T_NULL,oldCol:T_SKY,col:T_SKY,t0:0,p:1};
+ function setTemp(v){
+  var txt,col;
+  if(typeof v!=='number'||!isFinite(v)){txt=T_NULL;col=T_SKY;}
+  else{var r=Math.round(v);txt=r+'°C';col=(r<=0)?T_SKY:T_YEL;}
+  if(txt===tv.cur&&col===tv.col)return;
+  tv.old=tv.cur;tv.oldCol=tv.col;tv.cur=txt;tv.col=col;tv.t0=Date.now();tv.p=0;
+ }
  function frame(){var t=Date.now(),h=now(),s=ss(),dirty=false;
   if(h.join('')!==cur.join('')){old=cur;cur=h;t0=t;dirty=true;}
   if(s.join('')!==sc.join('')){so=sc;sc=s;s0=t;dirty=true;}
-  var p=Math.min(1,(t-t0)/D),q=Math.min(1,(t-s0)/D);
+  if(tv.p<1){tv.p=Math.min(1,(t-tv.t0)/FLIP_MS);dirty=true;}
+  var p=Math.min(1,(t-t0)/FLIP_MS),q=Math.min(1,(t-s0)/FLIP_MS);
   if(!dirty&&p>=1&&q>=1&&lp>=1&&lq>=1)return; // V7.6: 정지 상태에서는 다시 그리지 않음(숫자 변경·0.6초 플립 중에만)
   lp=p;lq=q;
   show(cur,old,cur.map(function(c,i){return c===old[i]?1:p;}),sc,so,q);}
  show(cur,cur,[1,1,1,1],sc,sc,1);
  setInterval(function(){if(document.visibilityState!=='hidden')frame();},40);
  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')frame();}); // V7.6: 탭 복귀 시 즉시 갱신
+ // ===== V8.0: 온도 데이터 — Open-Meteo 무료 API(브라우저 직접 fetch · Worker/KV 호출 0 · 15분 자동 갱신) =====
+ var TURL='https://api.open-meteo.com/v1/forecast?latitude=37.1315&longitude=126.9929&current=temperature_2m&timezone=Asia%2FSeoul';
+ var TEVERY=900000,tlast=0; // 15분
+ function tfetch(){
+  tlast=Date.now();
+  fetch(TURL,{cache:'no-store'})
+   .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
+   .then(function(j){
+    var t=(j&&j.current&&typeof j.current.temperature_2m==='number')?j.current.temperature_2m:NaN;
+    if(!isFinite(t))throw new Error('no temperature');
+    setTemp(t);
+   })
+   .catch(function(){setTemp(null);}); // 실패·오프라인 시 오류 없이 '--°C'
+ }
+ tfetch();
+ setInterval(function(){if(document.visibilityState!=='hidden')tfetch();},TEVERY);
+ document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&Date.now()-tlast>=TEVERY)tfetch();});
 })();
 </script></body></html>
